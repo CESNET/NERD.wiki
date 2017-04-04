@@ -82,7 +82,7 @@ If more values of the attribute are possible, each with different confidence, an
 ```
 Each particular attribute should always use the same variant (i.e. with or without the array) for all entites.
 
-The ".v" and ".c" are not considered part of the attribute name, this is composed only of the <key> (and possible subkeys).
+The ".v" and ".c" are not considered part of the attribute name, this is composed only of the `<key>` (and possible subkeys).
 
 Example: TBD
 
