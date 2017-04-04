@@ -36,7 +36,7 @@ In the documentation, attributes names are sometimes written prefixed with the e
 
 Many attributes have hierarchical or somehow complex values. Format of attributes is as follows:
 
-## Simple values
+## Simple values (`plain`)
 
 Single value (string/number/bool/null) directly under the main key or a fixed hierarchy of keys and subkeys (the hierarchy is used only to group related keys together).
 ```
@@ -63,7 +63,7 @@ Example:
 ```
 
 
-## Values with confidence
+## Values with confidence (`conf`, `list+conf`)
 
 If a value needs a _confidence_ to be assigned, is's stored as follows:
 ```
@@ -80,7 +80,7 @@ If more values of the attribute are possible, each with different confidence, an
     ...
 ]
 ```
-Each particular attribute should always use the same variant (i.e. with or without the array) for all entites.
+Each particular attribute should always use the same variant (i.e. with or without the array, labeled as `list+conf` or `conf`) for all entites.
 
 The ".v" and ".c" are not considered part of the attribute name, this is composed only of the `<key>` (and possible subkeys).
 
