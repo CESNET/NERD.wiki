@@ -1,6 +1,6 @@
-_Note: This is about main database of entities (IP, ASN, ...), events/alerts are stored in a separate database ([EventDB](EventDB))_
+_Note: This is about the main database of entities (IP, ASN, ...), events/alerts are stored in a separate database ([EventDB](EventDB))_
 
-# Organization of database
+# Organization of the database
 
 All data about _entities_ are stored in **MongoDB**. There is a _collection_ for each _entity type_, containing a _record_ (a JSON document) for each entity.
 
@@ -8,7 +8,7 @@ There are currently these **collections/entity types**:
 
 collection | description | data type `_id` keys
 ---------- | ----------- | ------------------------
-ip   | IPv4 address | string (dotted-deciaml)
+ip   | IPv4 address | string (dotted-decimal)
 asn  |  Autonomous system | number
 
 # Records and attributes
@@ -65,14 +65,14 @@ Example:
 
 ## Values with confidence (`conf`, `list+conf`)
 
-If a value needs a _confidence_ to be assigned, is's stored as follows:
+If a value needs a _confidence_ to be assigned, it's stored as follows:
 ```
 <key>: {"v": <value>, "c": <confidence>}
 ```
 Confidence is a real number between 0.0 and 1.0 (1.0 means 100% confidence).
 **Confidence is optional**, if it's not present, 1.0 is assumed.
 
-If more values of the attribute are possible, each with different confidence, an array may used:
+If more values of the attribute are possible, each with different confidence, an array may be used:
 ```
 <key>: [
     {"v": <value1>, "c": <confidence_of_value1>},
@@ -92,6 +92,6 @@ TBD
 
 ## Special formats
 
-Some attributes, like `ip:evetns` or `ip:bl` (blacklists) use their own special format. Formats of particualr attributes are described in [Attributes](Attributes).
+Some attributes, like `ip:events` or `ip:bl` (blacklists) use their own special format. Formats of particualr attributes are described in [Attributes](Attributes).
 
 
