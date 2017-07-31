@@ -34,7 +34,9 @@ In the documentation, attributes names are sometimes written prefixed with the e
 
 # Generic formats of attribute values
 
-Many attributes have hierarchical or somehow complex values. Format of attributes is as follows:
+_Note: Formats of particualr attributes are described in [Attributes](Attributes)._
+
+Many attributes have hierarchical or somehow complex values. The following is specification on common formats of data storage used in NERD:
 
 ## Simple values (`plain`)
 
@@ -86,12 +88,38 @@ The ".v" and ".c" are not considered part of the attribute name, this is compose
 
 Example: TBD
 
+## Mapping / list of objects (`list-of-objects`)
+
+If a mapping of some dynamic keys to values is needed, it's stored as an array of objects, where one or more attributes of the object act as the key and the rest is/are the value(s). The names of both key and non-key attributes in subobjects are fixed and must be the same in all elements of the array. The array must contain at most one element with any given value of key attribute (or combined value of multiple key attributes).
+
+```
+<key>: [
+  { <key-attr1>: <value>, <attr1>: <value>, <attr2>: <value> },
+  { <key-attr1>: <value>, <attr1>: <value>, <attr2>: <value> },
+  ...
+]
+```
+
+Example:
+
+```
+"bl": [
+  { "n": "spamhaus-pbl", "t": ISODate("2017-06-01T12:00"), "v": 1 },
+  { "n": "blocklist_de-ssh", "t": ISODate("2017-06-01T12:00"), "v": 0 }
+]
+```
+
+In documentation, the `key`'s data type is marked as `list-of-objects`. Name(s) of key attribute(s) must be specified in the `key`'s documentation. Attributes of subobjects are documented separately, labeled as `<key>[].<attr>`. See documentation of `events` at [Attributes](https://github.com/CESNET/NERD/wiki/Attributes#ip-attributes) for an example.
+
+
+
+
 ## Tags
 
 TBD
 
 ## Special formats
 
-Some attributes, like `ip:events` or `ip:bl` (blacklists) use their own special format. Formats of particualr attributes are described in [Attributes](Attributes).
+Some attributes, like `ip:tags` use their own special format. Formats of particualr attributes are described in [Attributes](Attributes).
 
 
