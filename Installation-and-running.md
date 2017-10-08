@@ -50,6 +50,8 @@ python3 nerdd.py ../etc/nerdd.cfg
 
 Similarly, warden_filer needs to be run manually (after it is registered and configured). Again, we recommend to do it in screen under user 'nerd'.
 
-## Running on Windows
+## Running directly on host system (even in Windows)
 
-For basic testing of most functionalities, NERD can be easily run also on Windows. You only need to install MongoDB and PostgreSQL and edit paths in configuration. For web interface, use Flask's built-in web server (`python3 nerd_main.py ../etc/nerdweb.cfg`) and connect to `localhost:5000`.
+If you do not mind to install a few things directly into your system, NERD can be run vithout a VM or special server, at least for basic testing of most functionalities.
+You only need to install Python 3 (and required packages), MongoDB, PostgreSQL, edit paths and disable some things in configuration and NERDd should be run.
+For web interface, use Flask's built-in web server (`python3 nerd_main.py ../etc/nerdweb.cfg`) and connect to `localhost:5000`.
