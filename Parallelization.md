@@ -2,21 +2,21 @@ This page describes proposal of a new, more paralelized and scalable version of 
 
 In this new version, NERD runs as a set of collaborating processes on a single or multiple machines, rather than single multithreaded process is in current version. Communication between processes is done primarily by RabbitMQ queues and Redis. See the figure below.
 
-**TODO figure**
+![Architecture scheme](https://github.com/CESNET/NERD/raw/master/doc/arch-parallel.png)
 
 _**TODO:** Think about terminology, how to call different parts of the system (processes, components, modules, plugins, etc.)_
 
-Most of the processing is done in a set of worker processes (Workers). Each Worker reads a queue of tasks (update requests) and performs all requested changes on given entities and all calls related handler functions from NERD modules. Work is distributed to Workeres based on a hash of entity ID, so each entity is always processed by the same Worker (this avoids a need for locking and other concurrency issues).
+Most of the processing is done in a set of worker processes (*Workers*). Each Worker reads a queue of tasks (*update requests*) and performs all requested changes on given entities and calls related handler functions from NERD modules. Work is distributed to Workers based on a hash of entity ID, so each entity is always processed by the same Worker (this avoids a need for locking and other concurrency issues).
 
-Other set of processes are primary inputs, currently only Warden recevier (others may be added in the future). The Warden receiver reads IDEA messages from Warden server, stores them into EventDB and issues update requests (containing updates of IP addresses reported) to main task queue.
+Other set of processes are *primary inputs*, currently only *Warden recevier* (others may be added in the future). The Warden receiver reads IDEA messages from Warden server, stores them into *EventDB* and issues update requests (containing updates of IP addresses reported) to the main task queue.
 
-Updater process periodically issues update requests to the main queue to perform periodic updates of existing entities (including removing old ones).
+*Updater* process periodically issues update requests to the main queue to perform periodic updates of existing entities (including removing old ones).
 
-All NERD modules (i.e. modules for computing attributes of entities or fetching data from external sources) run inside Worker processes. Therefore, each module exist in many instances (one per Worker). If a module needs to load some data into memory (e.g. a blacklist or a geolocation database), it must either done again in every instance or the data may be loded into Redis and qeuried from the module when needed. The Redis variant is preferable, especially for large datasets. However, a particular way of getting data is to be decided for each module separately.
+All *NERD modules* (i.e. modules for computing attributes of entities or fetching data from external sources) run inside Worker processes. Therefore, each module exists in many instances (one per Worker). If a module needs to load some data into memory (e.g. a blacklist or a geolocation database), it must either be done again in every instance or the data may be loded into Redis and queried from the module when needed. The Redis variant is preferable, especially for large datasets. However, a particular way of getting data is to be decided for each module separately.
 
-Many modules needs to periodically download some data form external systems into a local file or Redis - this is done by scripts running as separate processes. If data are downloaded into files, a module must be notified (e.g. through a specail RabbitMQ queue) when a new file is available. If data are loaded into Redis, an old version should be replaced by a new one atomically (using Redis transaction), no notification is usually needed.
+Many modules needs to periodically download some data form external sources into a local file or Redis - this is done by *download scripts* running as separate processes. If data are downloaded into files, a module must be notified (e.g. through a specail RabbitMQ queue) when a new file is available. If data are loaded into Redis, an old version should be replaced by a new one atomically (using Redis transaction), no notification is usually needed.
 
-All the processes are controlled by [Supervisord](http://supervisord.org/). Currently, everthing is running on the same machine, but design of all components should try to keep migration to multiple machines reasonalby easy.
+All the processes are controlled by *[Supervisord](http://supervisord.org/)*. Currently, everthing is intended to run on the same machine, but the design of all components should try to keep migration to multiple machines easy (i.e. avoid any communication between components except through RabbitMQ and the databases).
 
 ## Tasks needed for migration:
 
@@ -27,7 +27,7 @@ All the processes are controlled by [Supervisord](http://supervisord.org/). Curr
 - [ ] Rewrite Warden receiver to run as separate process writing to RabbitMQ queue
 - [ ] Rewrite Updater to run as separate process writing to RabbitMQ queue
 - [ ] Write configuration for Supervisord
-- [ ] Write deployment scripts
+- [ ] Write deployment scripts (automatic installation and configuration of everyting)
 
 **Modules**
 
