@@ -12,4 +12,7 @@ Currently, there are only the following pages:
   * [Attributes](Attributes)
   * [Update Manager](Update-Manager)
 
+* Plans:
+  * [New parallel architecture](Parallelization)
+
 Presentation "Intro to NERD for developers" (Czech language only): [odp](https://github.com/CESNET/NERD/raw/master/doc/NERD_intro_for_developers_(CZ).odp), [pdf](https://github.com/CESNET/NERD/raw/master/doc/NERD_intro_for_developers_(CZ).pdf)
