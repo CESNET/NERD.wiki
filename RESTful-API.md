@@ -157,10 +157,10 @@ Bulk querying
 
     <base_url>/ip/bulk/<f>
 
-Endpoint for bulk IP address queries about the reputation score.
-IP addresses can be passed either in binary format (4 bytes, big endian, no separator) or in a text format (ASCII, each IP separated with comma).
-IP addresses are passed as raw data in POST form.
-Format is selected by using the last part of URL path (/binary or /text).
+Endpoint for bulk IP address queries about the reputation score. 
+IP addresses can be passed either in binary format (4 bytes, big endian, no separator) or in a text format (ASCII, each IP separated with comma). 
+IP addresses are passed as raw data in POST form. 
+Format is selected by querying with header field "Content-Type: text/plain" for text format or "Content-Type: application/octet-stream" for binary format.
 
-Returned data contain a list of reputation scores for each IP address queried in the same order IPs were passed to API. (text format)
+Returned data contain a list of reputation scores for each IP address queried in the same order IPs were passed to API. (text format) 
 Returned data contain an octet stream. Each 8 bytes represent a double precision data type. (binary format)
