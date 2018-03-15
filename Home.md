@@ -6,7 +6,7 @@ Currently, there are only the following pages:
   * [Architecture](Architecture)
   * [How it works](How-it-works)
   * [Installation and running](Installation-and-running)
-
+  * [API](RESTful-API)
 * Internals:
   * [Data model](Data-model)
   * [Attributes](Attributes)
