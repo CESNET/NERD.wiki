@@ -1,0 +1,168 @@
+Application Programming Interface (API) of Network Entity Reputation Database (NERD) is based on HTTPS requests. Unless stated otherwise, all methods below are HTTPS GET requests returning a JSON document. Format of the returned JSON is specified in the description of each method.
+
+Base URL for all methods is `https://nerd.cesnet.cz/nerd/api/v1`
+
+Access to all methods requires authentication with HTTP Authorization header in the form:
+
+`Authorization: token ASDF123456789ASDF` or just `Authorization: ASDF123456789ASDF`
+
+The token is assigned to each user and is shown in his/her account info page.
+
+If an error occurs, the HTTP response have appropriate error code and the body contains a JSON document with error field describing the error. For example, when there is no record in NERD for requested IP address, 404 error code is returned with the following JSON as the body: `{"ip": <ip>, "error": "Not found"}`
+
+Basic IP info
+-------------
+Return basic information about given IP address.
+
+    <base_url>/ip/<ip_address>
+
+Parameters:
+
+- `ip_address`  IPv4 address in dotted decimal format or IPv6 in full or shortened format.
+
+Returned fields:
+
+- Only `ip`, `rep`, `hostname`, `asn`, `bgppref`, `ipblock`, `geo`, `tags` fields are returned. See "Full IP info" for description.
+
+Example:
+
+    $ curl -u id:secret https://nerd.cesnet.cz/nerd/api/v1/ip/198.51.100.1
+    {
+        "ip": "198.51.100.1",
+        "rep": 0.65,
+        "hostname": "test.example.com",
+        "asn": [
+            206776, 
+            58222
+        ],
+        "bgppref": "198.51.0.0/16",
+        "ipblock": "198.51.100.0 - 198.51.100.255"
+        "geo": {
+            "ctry": "CZ"
+        },
+        "bl": [
+            "blacklist_name",
+        ],
+        "tags": [
+            {"n": "tag_name", "c": 1.0},
+        ]
+    }
+    
+
+Full IP info
+------------
+Return all information stored in the DB for the given IP address.
+
+    <base_url>/ip/<ip_address>/full
+
+Parameters:
+
+- `ip_address`  IPv4 address in dotted decimal format or IPv6 in full or shortened format.
+
+Returned fields:
+
+- `ip`             (string) The IP address queried.
+- `rep`            (float) Reputation score.
+- `hostname`       (string) Hostname as resolved by DNS PTR query.
+- `asn`            (array of objects) Autonomous system info.
+    - `_id`            (int) Autonomous system number.
+    - `name`           (string) Autonomous system name.
+    - `rir`            (string) Name of Regional Internet Register.
+    - `circl_bgprank`  (float)
+    - `eml_rank`       (float)
+    - `rep`            (float) Reputation score.
+    - `ts_added`       (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last added.
+    - `ts_last_update` (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last updated.
+    - `org`            (object) Organization related to the AS.
+        - `_id`            (string) Organization unique identifier.
+        - `name`           (string) Name of the organization.
+        - `address`        (string) Address of the organization.
+        - `ts_added`       (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last added.
+        - `ts_last_update` (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last updated.
+- `bgppref`        (object) BGP prefix in which the IP address belongs.
+    - `_id`            (string) BGP prefix. (e.g. 198.51.0.0/16)
+    - `rep`            (float) Reputation score.
+    - `ts_added`       (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last added.
+    - `ts_last_update` (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last updated.
+- `ipblock`        (object) IP block in which the IP address belongs
+    - `_id`            (string) NetRange. (e.g. 198.51.100.0 - 198.51.100.255)
+    - `rep`            (float) Reputation score.
+    - `name`           (string) Name of the IP block.
+    - `descr`          (string) Desctiption of the IP block.
+    - `rir`            (string) Name of Regional Internet Register.
+    - `status`         (string) Status describing whether the block is directly assigned, reallocated atc.
+    - `ts_added`       (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last added.
+    - `ts_last_update` (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last updated.
+    - `org`            (object) Organization related to the IP block.
+        - `_id`            (string) Organization unique identifier.
+        - `name`           (string) Name of the organization.
+        - `address`        (string) Address of the organization.
+        - `ts_added`       (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last added.
+        - `ts_last_update` (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last updated.
+- `geo`            (object) Geolocation information
+    - `ctry`           (string) Country (2-letter ISO code)
+    - `city`           (string) City
+    - `tz`             (string) Timezone name (e.g. Europe/Prague)
+- `ts_added`       (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was created, this is usually the time of the first reported incident.
+- `ts_last_update` (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last updated.
+- `ts_last_event`  (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time of the last event related to this IP.
+- `bl` (array of objects) Information about presence of IP on blacklists
+  - Array of objects with following fields (`name` is the key):
+    - `name`        (string) Name of the blacklist
+    - `last_result` (bool) True if IP was present on the blacklist when last checked
+    - `last_check`  (string `YYYY-mm-ddTMM:HH:SS`, UTC) Time of last check
+    - `history`     (array of time-strings) Array of times when IP was found on the blacklist
+- `events` (array of objects) Number of reported events per day, node and category.
+  - Array of objects with following fields ([`date`,`cat`,`node`] is the key):
+    - `date`  (string, `YYY-mm-dd`, UTC) Date
+    - `cat`   (string) Category name (`Category` field from IDEA [1] messages, without dots, multiple categories joined by `+`)
+    - `node`  (string) Name of node reporting the events (`Node.Name` field from IDEA messages)
+    - `n`     (int) Number of events in given day with given category and node name.
+- `events_meta` Meta-information about events
+  - `total`   (int) Total number of reported events (for time window data are kept in database, normally 90 days)
+  - `total{1,7,30}` (int) Total number of reported events in last 1, 7, or 30 days, respectively (Note: events received in N previous whole days and in the current day are counted; for example, `total1` may span 24 to 48 hours, depending on time of the query)  
+
+*Some fields may not be present for all IP addresses.*
+
+*More fields may be added in the future.*
+
+Search IPs
+----------------------
+Return list of IP addresses matching given criteria.
+
+    <base_url>/search/ip/?<query_parameters>
+
+Parameters:
+
+- Filter:
+  - `subnet`: Prefix of IP address (string prefix, CIDR will be supported in the future).
+  - `hostname`: Suffix of hostname associated to the IP address by its reverse DNS record.
+  - `country`: 2-letter ISO code of the country.
+  - `blacklist`: Name of blacklist IP must be listed on. Repeat parameter to specify multiple blacklists.
+  - `bl_op`: `and` or `or`, if multiple blacklists are specified, this tells whether IP must be on all or any of them to match the filter (default: `or`).
+  - `tag`: Name of tag that should be assigned to IP. Repeat parameter to specify multiple tags.
+  - `tag_op`: `and` or `or`, if multiple tags are specified, this tells whether all or any of them should be present to match the filter (default: `or`).
+  - `tag_conf`: Minimal confidence of tags to be considered as present (default: 0.5).
+- Other params:
+  - `limit`: Maximum number of results returned (default: 20), `-1` means unlimited.
+  - `sortby`: Sort the results according to given field. Possible options:
+     - `events`, `rep`, `ts_added`, `ts_last_update`, `ip`
+  - `asc`: If set to `1`, sort in ascending order (default: `0` = descending order).
+  - `o`: Specifies output format. Possible values:
+     - `json` (default) - JSON array with a basic IP record for each matching IP (see above what a basic record contains)
+     - `list` - Plain-text list of matching IPs is returned (one IP per line).
+
+---
+
+Bulk querying
+==============================
+
+    <base_url>/ip/bulk/<f>
+
+Endpoint for bulk IP address queries about the reputation score.
+IP addresses can be passed either in binary format (4 bytes, big endian, no separator) or in a text format (ASCII, each IP separated with comma).
+IP addresses are passed as raw data in POST form.
+Format is selected by using the last part of URL path (/binary or /text).
+
+Returned data contain a list of reputation scores for each IP address queried in the same order IPs were passed to API. (text format)
+Returned data contain an octet stream. Each 8 bytes represent a double precision data type. (binary format)
