@@ -68,8 +68,8 @@ Returned fields:
     - `_id`            (int) Autonomous system number.
     - `name`           (string) Autonomous system name.
     - `rir`            (string) Name of Regional Internet Register.
-    - `circl_bgprank`  (float)
-    - `eml_rank`       (float)
+    - `circl_bgprank`  (float) BGP rank of ASN entities using BGP Ranking API (bgpranking_web).
+    - `eml_rank`       (float) Rank from The Email Laundry (EML).
     - `rep`            (float) Reputation score.
     - `ts_added`       (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last added.
     - `ts_last_update` (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last updated.
