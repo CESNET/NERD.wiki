@@ -152,8 +152,6 @@ Parameters:
      - `json` (default) - JSON array with a basic IP record for each matching IP (see above what a basic record contains)
      - `list` - Plain-text list of matching IPs is returned (one IP per line).
 
----
-
 Bulk querying
 ==============================
 
