@@ -17,7 +17,7 @@ Inside Vagrant VM, host's current directory (i.e. the git repository) should be 
 Run NERDd like this:
 ```
 cd /vargant/NERDd/
-python3 nerdd.py /vargant/etc/nerdd.py
+python3 nerdd.py /vargant/etc/nerdd.yml
 ```
 
 To do some data processing, you need to copy some `.idea` files into `/data/warden_filer/warden_receiver/incoming`.
@@ -45,7 +45,7 @@ The main daemon (NERDd) needs to be run manually. Since logging is currently don
 sudo -u nerd -i
 screen -S nerdd
 cd /home/nerd/NERD/NERDd/
-python3 nerdd.py ../etc/nerdd.cfg
+python3 nerdd.py ../etc/nerdd.yml
 ```
 
 Similarly, warden_filer needs to be run manually (after it is registered and configured). Again, we recommend to do it in screen under user 'nerd'.
@@ -54,4 +54,4 @@ Similarly, warden_filer needs to be run manually (after it is registered and con
 
 If you do not mind to install a few things directly into your system, NERD can be run vithout a VM or special server, at least for basic testing of most functionalities.
 You only need to install Python 3 (and required packages), MongoDB, PostgreSQL, edit paths and disable some things in configuration and NERDd should be run.
-For web interface, use Flask's built-in web server (`python3 nerd_main.py ../etc/nerdweb.cfg`) and connect to `localhost:5000`.
+For web interface, use Flask's built-in web server (`python3 nerd_main.py ../etc/nerdweb.yml`) and connect to `localhost:5000`.
