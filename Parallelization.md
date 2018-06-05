@@ -44,7 +44,7 @@ Some modules currently have some internal state shared across worker threads, wh
   - [ ] Implement a script for periodic downloading of new DB file.
 - **LocalBL** - loads blacklists form file into memory
   - [x] Reimplement to query blacklists in Redis (done by VB)
-  - [ ] Implement a script to periodically download blacklists and put them into Redis (in progress by VB)
+  - [x] Implement a script to periodically download blacklists and put them into Redis (done by VB, uses option 2 below)
 - **Updater** - handler function add_nru_fields can stay as it is (as part of Updater module), issuing of update requests / evetns will be moved to separate Updater process
   - [ ] Remove parts covered by the separate process, i.e. only keep add_nru_fields in the module.
 - **Whois** - loads some files into memory
