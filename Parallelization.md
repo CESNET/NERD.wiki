@@ -1,6 +1,6 @@
 This page describes proposal of a new, more paralelized and scalable version of NERD.
 
-In this new version, NERD runs as a set of collaborating processes on a single or multiple machines, rather than single multithreaded process is in current version. Communication between processes is done primarily by RabbitMQ queues and Redis. See the figure below.
+In this new version, NERD runs as a set of collaborating processes on a single or multiple machines, rather than a single multithreaded process that is in the current version. Communication between processes is done primarily by RabbitMQ queues and Redis. See the figure below.
 
 ![Architecture scheme](https://github.com/CESNET/NERD/raw/master/doc/arch-parallel.png)
 
@@ -22,7 +22,7 @@ All the processes are controlled by *[Supervisord](http://supervisord.org/)*. Cu
 
 **General**
 
-- [ ] Rewrite Update manager to read & write to RabbitMQ queue
+- [x] Rewrite Update manager to read & write to RabbitMQ queue
 - [ ] Rewrite NERDd to a Worker process containing only Update manager, modules, scheduler(?), EntityDB wrapper (any maybe some other minor parts)
 - [ ] Rewrite Warden receiver to run as separate process writing to RabbitMQ queue
 - [ ] Rewrite Updater to run as separate process writing to RabbitMQ queue
@@ -38,7 +38,7 @@ Some modules currently have some internal state shared across worker threads, wh
 - **CaidaASClass** - loads a file into dict
   - [ ] either change to loading into Redis, or load it from file in every instance, but implement notification about new version of the file
 - **DNSBL** - the only internal state is number of request per day
-  - [ ] rewrite to use a new EventCountLogger (which should store the counts in Redis)
+  - [x] rewrite to use a new EventCountLogger (which should store the counts in Redis)
 - **Geolocation** - loads geolocation DB from file
   - [ ] Implement a way of notification about a new file (keep loading from file into memory, Redis can't help here)
   - [ ] Implement a script for periodic downloading of new DB file.
