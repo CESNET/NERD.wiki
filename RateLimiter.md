@@ -9,8 +9,8 @@ The algorithm is not implemeted naively - tokens are not added to Redis counters
 Algorithm - when a request is attempted:
 * Get `bucket_size` and `token_per_sec` of the user - may be set in user database, default values from global configuratios are used if not; the values are cached in Redis (keys `<user>:bs` and `<user>:tps`)
 * Try to load number of tokens and time of last request for the user (Redis keys `<user>:c` and `<user>:t`)
-** If they don't exist, set the number of tokens to user's bucket size
-** If they do exist, compute how many token there should be, based on current time, time of last query and last number of tokens
+  * If they don't exist, set the number of tokens to user's bucket size
+  * If they do exist, compute how many token there should be, based on current time, time of last query and last number of tokens
 * Store current number of tokens and current time into Redis
 * If `current number of tokens > cost` (`1` by default), retrun True (success), otherwise return False (rate-limit exceeded)
 
@@ -19,5 +19,7 @@ Rate-limiting is configured in [nerdweb.yml](https://github.com/CESNET/NERD/blob
 - Default `bucket_size` and `token_per_sec`.
 
 User-specific `bucket_size` and `token_per_sec` can be configured in user database - fields `rl_bs` and `rl_tps`.
+
+To disable rate-limiting for some account, set `rl_tps` to infinity (`'Infinity':float` in PSQL).
 
 **TODO:** Option to wait until enough tokens are available to make a request, instead of returning the error.
