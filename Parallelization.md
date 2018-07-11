@@ -24,7 +24,7 @@ All the processes are controlled by *[Supervisord](http://supervisord.org/)*. Cu
 
 - [x] Rewrite Update manager to read & write to RabbitMQ queue
 - [ ] Rewrite NERDd to a Worker process containing only Update manager, modules, scheduler(?), EntityDB wrapper (any maybe some other minor parts)
-- [ ] Rewrite Warden receiver to run as separate process writing to RabbitMQ queue
+- [x] Rewrite Warden receiver to run as separate process writing to RabbitMQ queue
 - [ ] Rewrite Updater to run as separate process writing to RabbitMQ queue
 - [ ] Write configuration for Supervisord
 - [ ] Write deployment scripts (automatic installation and configuration of everyting)
@@ -36,7 +36,7 @@ Some modules currently have some internal state shared across worker threads, wh
 - Modules that probably won't need any change: BGPRank, Cleaner, DNSResolver, EML_ASN_Rank, EventCounter, EventTypeCounter, HostnameClass, Reputation, Shodan, Tags
 - **EventReceiver** - will become a "primary data source" component, not a module (see related task above)
 - **CaidaASClass** - loads a file into dict
-  - [ ] either change to loading into Redis, or load it from file in every instance, but implement notification about new version of the file
+  - _either change to loading into Redis, or load it from file in every instance, but implement notification about new version of the file_ (notifikace není potřeba, ta data už se neaktualizují; a načítání ze souboru zatím zas tak nevadí)
 - **DNSBL** - the only internal state is number of request per day
   - [x] rewrite to use a new EventCountLogger (which should store the counts in Redis)
 - **Geolocation** - loads geolocation DB from file
