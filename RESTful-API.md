@@ -146,7 +146,7 @@ Parameters:
 - Other params:
   - `limit`: Maximum number of results returned (default: 20), `-1` means unlimited.
   - `sortby`: Sort the results according to given field. Possible options:
-     - `events`, `rep`, `ts_added`, `ts_last_update`, `ip`
+     - `events`, `rep`, `ts_added`, `ts_last_event`, `ip`
   - `asc`: If set to `1`, sort in ascending order (default: `0` = descending order).
   - `o`: Specifies output format. Possible values:
      - `json` (default) - JSON array with a basic IP record for each matching IP (see above what a basic record contains)
