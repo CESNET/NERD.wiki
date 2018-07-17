@@ -23,7 +23,7 @@ All the processes are controlled by *[Supervisord](http://supervisord.org/)*. Cu
 **General**
 
 - [x] Rewrite Update manager to read & write to RabbitMQ queue
-- [ ] Rewrite NERDd to a Worker process containing only Update manager, modules, scheduler(?), EntityDB wrapper (any maybe some other minor parts)
+- [x] Rewrite NERDd to a Worker process containing only Update manager, modules, scheduler(?), EntityDB wrapper (any maybe some other minor parts)
 - [x] Rewrite Warden receiver to run as separate process writing to RabbitMQ queue
 - [ ] Rewrite Updater to run as separate process writing to RabbitMQ queue
 - [ ] Write configuration for Supervisord
