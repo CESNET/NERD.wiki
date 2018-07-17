@@ -109,17 +109,17 @@ Returned fields:
 - `bl` (array of objects) Information about presence of IP on blacklists
   - Array of objects with following fields (`name` is the key):
     - `name`        (string) Name of the blacklist
-    - `last_result` (bool) True if IP was present on the blacklist when last checked
+    - `last_result` (bool) `True` if IP was present on the blacklist when last checked
     - `last_check`  (string `YYYY-mm-ddTMM:HH:SS`, UTC) Time of last check
     - `history`     (array of time-strings) Array of times when IP was found on the blacklist
 - `events` (array of objects) Number of reported events per day, node and category.
   - Array of objects with following fields ([`date`,`cat`,`node`] is the key):
-    - `date`  (string, `YYY-mm-dd`, UTC) Date
+    - `date`  (string, `YYYY-mm-dd`, UTC) Date
     - `cat`   (string) Category name (`Category` field from IDEA [1] messages, without dots, multiple categories joined by `+`)
     - `node`  (string) Name of node reporting the events (`Node.Name` field from IDEA messages)
     - `n`     (int) Number of events in given day with given category and node name.
 - `events_meta` Meta-information about events
-  - `total`   (int) Total number of reported events (for time window data are kept in database, normally 90 days)
+  - `total`   (int) Total number of reported events (for the time window data are kept in database, normally 90 days)
   - `total{1,7,30}` (int) Total number of reported events in last 1, 7, or 30 days, respectively (Note: events received in N previous whole days and in the current day are counted; for example, `total1` may span 24 to 48 hours, depending on time of the query)  
 
 *Some fields may not be present for all IP addresses.*
