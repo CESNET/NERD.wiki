@@ -8,7 +8,7 @@ Access to all methods requires authentication with HTTP Authorization header in 
 
 The token is assigned to each user and is shown in his/her account info page.
 
-If an error occurs, the HTTP response have appropriate error code and the body contains a JSON document with error field describing the error. For example, when there is no record in NERD for requested IP address, 404 error code is returned with the following JSON as the body: `{"ip": <ip>, "error": "Not found"}`
+If an error occurs, the HTTP response have appropriate error code and the body contains a JSON document with `error` field describing the error. For example, when there is no record in NERD for requested IP address, `404` error code is returned with the following JSON as the body: `{"ip": <ip>, "error": "Not found"}`
 
 Basic IP info
 -------------
