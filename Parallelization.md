@@ -25,7 +25,7 @@ All the processes are controlled by *[Supervisord](http://supervisord.org/)*. Cu
 - [x] Rewrite Update manager to read & write to RabbitMQ queue
 - [x] Rewrite NERDd to a Worker process containing only Update manager, modules, scheduler(?), EntityDB wrapper (any maybe some other minor parts)
 - [x] Rewrite Warden receiver to run as separate process writing to RabbitMQ queue
-- [ ] Rewrite Updater to run as separate process writing to RabbitMQ queue
+- [x] Rewrite Updater to run as separate process writing to RabbitMQ queue
 - [ ] Write configuration for Supervisord
 - [ ] Write deployment scripts (automatic installation and configuration of everyting)
 
@@ -46,7 +46,7 @@ Some modules currently have some internal state shared across worker threads, wh
   - [x] Reimplement to query blacklists in Redis (done by VB)
   - [x] Implement a script to periodically download blacklists and put them into Redis (done by VB, uses option 2 below)
 - **Updater** - handler function add_nru_fields can stay as it is (as part of Updater module), issuing of update requests / evetns will be moved to separate Updater process
-  - [ ] Remove parts covered by the separate process, i.e. only keep add_nru_fields in the module.
+  - [x] Remove parts covered by the separate process, i.e. only keep add_nru_fields in the module.
 - **Whois** - loads some files into memory
   - [ ] Either reimplement to keep data in Redis, or keep loading form file in each instance and just implement notification for new version of file
   - [ ] Implement a script to periodically download new data (and put them into Redis if needed) (downloading script done, it just needs to be called periodically somehow)
