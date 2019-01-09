@@ -22,7 +22,7 @@ Parameters:
 
 Returned fields:
 
-- Only `ip`, `rep`, `hostname`, `asn`, `bgppref`, `ipblock`, `geo`, `tags` fields are returned. See "Full IP info" for description.
+- Only `ip`, `rep`, `fmp`, `hostname`, `asn`, `bgppref`, `ipblock`, `geo`, `tags` fields are returned. See "Full IP info" for description.
 
 Example:
 
@@ -30,6 +30,9 @@ Example:
     {
         "ip": "198.51.100.1",
         "rep": 0.65,
+        "fmp": {
+           "general": 0.692
+        },
         "hostname": "test.example.com",
         "asn": [
             206776, 
@@ -63,6 +66,8 @@ Returned fields:
 
 - `ip`             (string) The IP address queried.
 - `rep`            (float) Reputation score.
+- `fmp`            (object) FMP score (Future Maliciousness Probability), probability of receiving an alert about the IP address in the next 24 hours, estimated by a machine learning algorithm.
+    - `general`    (float) General FMP score, prediction of any type of alert (in the future, it is planned to add scores specific to slected types of alerts).
 - `hostname`       (string) Hostname as resolved by DNS PTR query.
 - `asn`            (array of objects) Autonomous system info.
     - `_id`            (int) Autonomous system number.
@@ -125,6 +130,56 @@ Returned fields:
 *Some fields may not be present for all IP addresses.*
 
 *More fields may be added in the future.*
+
+Reputation score only
+---------------------
+Return only the reputation score of the IP address
+
+  <base_url>/ip/<ip_address>/rep
+
+Parameters:
+
+- `ip_address`  IPv4 address in dotted decimal format or IPv6 in full or shortened format.
+
+Returned fields:
+
+- Only `ip` and `rep` fields are returned. See "Full IP info" for description.
+
+Example:
+
+    $ curl -u id:secret https://nerd.cesnet.cz/nerd/api/v1/ip/198.51.100.1/rep
+    {
+        "ip": "198.51.100.1",
+        "rep": 0.412
+    }
+
+
+FMP score only
+---------------------
+Return only the FMP score of the IP address
+
+  <base_url>/ip/<ip_address>/fmp
+
+Parameters:
+
+- `ip_address`  IPv4 address in dotted decimal format or IPv6 in full or shortened format.
+
+Returned fields:
+
+- Only `ip` and `fmp` fields are returned. See "Full IP info" for description.
+
+Example:
+
+    $ curl -u id:secret https://nerd.cesnet.cz/nerd/api/v1/ip/198.51.100.1/fmp
+    {
+        "ip": "198.51.100.1",
+        "fmp": {
+            "general": 0.378
+        }
+    }
+
+
+
 
 Search IPs
 ----------------------
