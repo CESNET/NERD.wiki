@@ -190,7 +190,7 @@ Return list of IP addresses matching given criteria.
 Parameters:
 
 - Filter:
-  - `subnet`: Prefix of IP address (string prefix, CIDR will be supported in the future).
+  - `subnet`: CIDR prefix of IP addresses to search.
   - `hostname`: Suffix of hostname associated to the IP address by its reverse DNS record.
   - `country`: 2-letter ISO code of the country.
   - `blacklist`: Name of blacklist IP must be listed on. Repeat parameter to specify multiple blacklists.
