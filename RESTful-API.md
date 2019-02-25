@@ -10,8 +10,19 @@ The token is assigned to each user and is shown in his/her account info page.
 
 If an error occurs, the HTTP response have appropriate error code and the body contains a JSON document with `error` field describing the error. For example, when there is no record in NERD for requested IP address, `404` error code is returned with the following JSON as the body: `{"ip": <ip>, "error": "Not found"}`
 
-Basic IP info
--------------
+**API endpoints**
+- [Query single IP address](#query-single-ip-address)
+  * [Basic IP info](#basic-ip-info)
+  * [Full IP info](#full-ip-info)
+  * [Reputation score only](#reputation-score-only)
+  * [FMP score only](#fmp-score-only)
+- [Search IPs](#search-ips)
+- [Bulk querying](#bulk-querying)
+
+# Query single IP address
+
+## Basic IP info
+
 Return basic information about given IP address.
 
     <base_url>/ip/<ip_address>
@@ -52,8 +63,8 @@ Example:
     }
     
 
-Full IP info
-------------
+## Full IP info
+
 Return all information stored in the DB for the given IP address.
 
     <base_url>/ip/<ip_address>/full
@@ -131,8 +142,8 @@ Returned fields:
 
 *More fields may be added in the future.*
 
-Reputation score only
----------------------
+## Reputation score only
+
 Return only the reputation score of the IP address
 
   <base_url>/ip/<ip_address>/rep
@@ -154,8 +165,8 @@ Example:
     }
 
 
-FMP score only
----------------------
+## FMP score only
+
 Return only the FMP score of the IP address
 
   <base_url>/ip/<ip_address>/fmp
@@ -181,8 +192,8 @@ Example:
 
 
 
-Search IPs
-----------------------
+# Search IPs
+
 Return list of IP addresses matching given criteria.
 
     <base_url>/search/ip/?<query_parameters>
@@ -207,8 +218,7 @@ Parameters:
      - `json` (default) - JSON array with a basic IP record for each matching IP (see above what a basic record contains)
      - `list` - Plain-text list of matching IPs is returned (one IP per line).
 
-Bulk querying
-==============================
+# Bulk querying
 
     <base_url>/ip/bulk/<f>
 
