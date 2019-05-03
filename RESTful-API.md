@@ -37,7 +37,7 @@ Returned fields:
 
 Example:
 
-    $ curl -u id:secret https://nerd.cesnet.cz/nerd/api/v1/ip/198.51.100.1
+    $ curl -H "Authorization: TOKEN" https://nerd.cesnet.cz/nerd/api/v1/ip/198.51.100.1
     {
         "ip": "198.51.100.1",
         "rep": 0.65,
@@ -158,7 +158,7 @@ Returned fields:
 
 Example:
 
-    $ curl -u id:secret https://nerd.cesnet.cz/nerd/api/v1/ip/198.51.100.1/rep
+    $ curl -H "Authorization: TOKEN" https://nerd.cesnet.cz/nerd/api/v1/ip/198.51.100.1/rep
     {
         "ip": "198.51.100.1",
         "rep": 0.412
@@ -181,7 +181,7 @@ Returned fields:
 
 Example:
 
-    $ curl -u id:secret https://nerd.cesnet.cz/nerd/api/v1/ip/198.51.100.1/fmp
+    $ curl -H "Authorization: TOKEN" https://nerd.cesnet.cz/nerd/api/v1/ip/198.51.100.1/fmp
     {
         "ip": "198.51.100.1",
         "fmp": {
