@@ -210,7 +210,7 @@ Parameters:
   - `tag_op`: `and` or `or`, if multiple tags are specified, this tells whether all or any of them should be present to match the filter (default: `or`).
   - `tag_conf`: Minimal confidence of tags to be considered as present (default: 0.5).
 - Other params:
-  - `limit`: Maximum number of results returned (default: 20), `-1` means unlimited.
+  - `limit`: Maximum number of results returned, `0` means unlimited (allowed only if `o=list`) (default: 20 if `o=json`, unlimited if `o=list`.
   - `sortby`: Sort the results according to given field. Possible options:
      - `events`, `rep`, `ts_added`, `ts_last_event`, `ip`
   - `asc`: If set to `1`, sort in ascending order (default: `0` = descending order).
