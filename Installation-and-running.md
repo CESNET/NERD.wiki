@@ -1,57 +1,52 @@
 # Installation and running
 
-The NERD system is designed mainly for **CentOS 7** system. It can probably run on other systems as well (it mostly works even on Windows, see below), but it may need some changes in installation steps and configuration, which is not tested nor documented.
+The NERD system is designed mainly for **CentOS 7** system. It can probably run on other systems as well, but it would need some changes in installation scripts and configuration, which is not tested nor documented.
+
+**Note: The documentation below is for the new parallel version, which is currently in the `parallel` branch. It doesn'T apply to the old version currently in the `master` branch.**
 
 ## Vargant (for development)
 
-For development and testing, it is recommended to use [Vagrant](https://www.vagrantup.com/) with the provided [Vargnatfile](https://github.com/CESNET/NERD/blob/master/Vagrantfile). It creates a VM with CentOS 7 and installs the most needed requirements. The system created by Vagrantfile is not totally complete, but it is sufficient for development in 90% of cases (e.g. there is no user authentication on web and no cron scripts for data updates/cleaning, since it's not expected to run for a long time).
+For development and testing, it is recommended to use [Vagrant](https://www.vagrantup.com/) with the provided [Vagrantfile](https://github.com/CESNET/NERD/blob/parallel/Vagrantfile). It creates a VM with CentOS 7, installs and configures all the dependencies and the NERD system itself.
+The only thing needed to do manually is to configure connection to Warden and keys for some external services, such as Shodan (but that's usually not needed for a quick test). Than, run NERD backend by starting its supervisor (`systemctl start nerd-supervisor`).
 
-Assuming you have Vargnat installed, all you need to do is:
+Assuming you have Vagrant installed, all you need to do is:
 ```
 cd <root of NERD git repository>
 vagrant up   # create and run the VM
+# wait, it may take quite a long time to install everything
 vagrant ssh  # SSH into the VM
+
+systemctl start nerd-supervisor
 ```
 
-Inside Vagrant VM, host's current directory (i.e. the git repository) should be mounted to `/vagrant/`.
-Run NERDd like this:
-```
-cd /vargant/NERDd/
-python3 nerdd.py /vargant/etc/nerdd.yml
-```
+There are several web interfaces running in the VM, available from the host:
+- NERD web: `http://localhost:8080/nerd/`
+- Supervisor GUI: `http://localhost:9001/`
+- RabbitMQ management interface: `http://localhost:15672/`
+
+Inside Vagrant VM, the host's current directory (i.e. the git repository) is mounted to `/vagrant/`.
 
 To do some data processing, you need to copy some `.idea` files into `/data/warden_filer/warden_receiver/incoming`.
+Or configure warden_filer to read data from a Warden server.
 
-Web interface (provided by Apache) should be accessible on host machine at `localhost:2280`. In case you use Flask's built-in web server on port 5000, it should also be accessible from host machine on port 5000.
+The NERD web interface is run automatically as part of Apache via WSGI. To reload it (e.g. after some files are changed), it's sufficient to "update" `wsgi.py`, e.g. `touch /nerd/NERDweb/wsgi.py`.
 
+*Note: The VM sometimes hangs under high load, e.g. when processing all data from CESNET's Warden. It seems related to kernel and network interface, but I don't know exact reason or solution. Anyway, the Vagrant VM is intended only for quick testing of new features, not for continuous running under high load.*
 
 ## Full installation
 
-There is an [installation script](https://github.com/CESNET/NERD/blob/master/install_centos7.sh) that installs, configures and runs all necessary tools (databases, DNS server, etc.) downloads needed data (e.g. GeoIP data), and configures system (creates user 'nerd', sets up cron scripts) on clean CentOS 7 system. See the script for details.
+No single script or step-by-step guide is prepared, yet. Just briefly...
 
-What the script does *not* do:
-* Configuration of Warden client - you first need to register your client to be able to recevie data.
-** (For development and testing, warden client is not needed. Instead, copy some `.idea` files to the destination folder manually)
-* Create user accounts for web interface / API
-** Only local accounts are supported, shibboleth (federated login) is not installed at all.
+1. Set up a server with clear CentOS 7 installation.
+1. Look into Vagrantfile and run the same steps, i.e. copy program files, create `nerd` user, run various scripts from `/install/` directory to install and configure dependencies, etc. Note that some scripts has parameters, some of them should be set differently for production (e.g. you probably don't wnat to enable debug mode in Flask or open Supervisor GUI for public).
+1. Configure Warden client (you first need to register your client at Warden server to be able to recevie data).
+1. Create user accounts for web interface / API
+1. Only local accounts are supported, shibboleth (federated login) is not installed at all by the scripts.
 
-The core parts of NERD are installed to `/home/nerd/NERD/`.
 
-The web interface should run automatically as part of Apache via WSGI.
-To reload it (e.g. after some files are changed), it's sufficient to "update" `wsgi.py`, e.g. `touch /home/nerd/NERD/NERDweb/wsgi.py`.
+## Installation paths
 
-The main daemon (NERDd) needs to be run manually. Since logging is currently done only to stdout, it is recommended to run it in screen (preferably under user 'nerd'):
-```
-sudo -u nerd -i
-screen -S nerdd
-cd /home/nerd/NERD/NERDd/
-python3 nerdd.py ../etc/nerdd.yml
-```
-
-Similarly, warden_filer needs to be run manually (after it is registered and configured). Again, we recommend to do it in screen under user 'nerd'.
-
-## Running directly on host system (even in Windows)
-
-If you do not mind to install a few things directly into your system, NERD can be run vithout a VM or special server, at least for basic testing of most functionalities.
-You only need to install Python 3 (and required packages), MongoDB, PostgreSQL, edit paths and disable some things in configuration and NERDd should be run.
-For web interface, use Flask's built-in web server (`python3 nerd_main.py ../etc/nerdweb.yml`) and connect to `localhost:5000`.
+* All the code (programs, web) is installed into `/nerd/`.
+* Configuration is located in `/etc/nerd/`.
+* Logs goes to `/var/log/nerd/`.
+* Various data, such as blacklists or IDEA messages from warden, are located in subdirectories under `/data/`.
