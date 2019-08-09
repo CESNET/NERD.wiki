@@ -29,7 +29,7 @@ When an alert about already known address is received, only metadata about the a
 
 All data are periodically updated, usually once per day or week. For some data history is stored as well (currently only for blacklists).
 
-IP records are deleted after a defined time of inactivity (14 days by default), i.e. when no alert about the IP is received for that time.
+IP records are deleted after a defined time of inactivity, i.e. when no alert about the IP is received for that time. If some alert is received, it will extend IP record lifetime for X days. X depends on the source the alert came from. By default it is 14 days if the alert was from Warden and 180 days if the alert was from MISP.
 
 ## Modules
 (TODO)
