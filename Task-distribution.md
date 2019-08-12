@@ -9,7 +9,8 @@ RabbitMQ message broker.
 
 The number of worker processes is configured at two places - NERD backend configuration (`/etc/nerd/nerdd.yml`)
 and supervisord configuration (`/etc/nerd/supervisord.conf.d/workers.ini`).
-Also, the RabbitMQ exchanges and queues must be configured properly before NERD starts (see below how to do it).
+Also, the RabbitMQ exchanges and queues must be configured properly before NERD starts
+(using `rmq_reconfigure.sh` script, see below for details).
 
 ### Changing the number of worker processes
 
@@ -27,7 +28,7 @@ To change the number of worker processes, the following process must be followed
 1. Reload supervisord (`supervisorctl reload`) and start all components again.
 
 
-In case of some error occurs during development/debugging and some tasks remain in the queues which needs to be removed,
+In case some error occurs during development/debugging and some tasks remain in the queues which need to be removed,
 the `rmq_purge_worker_queues.sh` script can be used to do it.
 
 
@@ -44,8 +45,8 @@ On the Python code level, this task distribution system is represented by the pa
 `TaskQueueWriter` and `TaskQueueReader`.
 Multiple system components can submit tasks (i.e. requests to perform one or more changes in a specific entity record)
 into the main queue using `TaskQueueWriter`.
-Worker processes register to receive the tasks using an instance of `TaskQeueuReader`.
-These two classes encapsulates all the communication with the broker server, so the rest of the application is
+Worker processes register to receive the tasks using an instance of `TaskQueueReader`.
+These two classes encapsulate all the communication with the broker server, so the rest of the application is
 independent on the actual implementation used (i.e. RabbitMQ can be easily replaced by another system).
 
 
@@ -56,8 +57,8 @@ independent on the actual implementation used (i.e. RabbitMQ can be easily repla
 
 There are two RabbitMQ queues for each worker process in the system - a *normal* one and a *priority* one.
 Most of the components submit tasks into the *normal* queue of given worker process
-(determined automatically by hash of entity ID inside the `TaskQueueWriter`),
-only the `UpdateManager.update()` within workers puts tasks into the *priority* queue.
+(process index is determined automatically by hash of entity ID inside the `TaskQueueWriter`),
+only the `UpdateManager.update()` method within workers puts tasks into the *priority* queue.
 The *normal* queue has a limited length (100 messages by default) and an attempt to submit a task into it may block
 indefinitely.
 The *priority* one is unlimited so the task submission never blocks (unless there is a connection problem).
@@ -72,7 +73,7 @@ the *queues* are named `nerd-worker-{}` and `nerd-worker-{}-pri` (where `{}` is 
  
 The whole queue architecture is depicted in the picture below.
 
-<img src="https://github.com/CESNET/NERD/raw/parallel/doc/task-distribution.png" width="750px" alt="Task distribution scheme">
+<img src="https://github.com/CESNET/NERD/raw/parallel/doc/task_distribution.png" width="750px" alt="Task distribution scheme">
 
 
 ### Distribution of tasks to workers
@@ -89,8 +90,8 @@ so there is no need to lock records or otherwise synchronize the workers.
 Also, all the tasks related to a single entity are guaranteed to be processed in the same order as they were written
 to the main queue.
 
-Each system component writing tasks must know how many worker processes are there - 
-this is defined in the configuration (`worker_processes` key).
+Since the routing key must be given when a task is written, each system component writing tasks must know how many 
+worker processes are there - this is defined in the configuration (`worker_processes` key).
 There always *must* be this number of worker processes running.
 
 Each worker must know its index, which is passed as a program parameter.
@@ -104,9 +105,10 @@ The distribution to threads within a process is done in a similar way -- using *
 and distribution based on the hash of entity ID.
 See the right part of the picture above.
 
-The block labeled as *QueueReader* is an instance of `TaskQueueReader` class with `UpdateManager._distribute_task()` method
-set as the callback to call upon receiving a task from the global queue.
-This method determines the index of the worker thread (as `hash(id) mod num_threads`) and puts the task into its local queue.
+The block labeled as *QueueReader* is an instance of `TaskQueueReader` class with `UpdateManager._distribute_task()`
+method set as the callback to call upon receiving a task from the global queue.
+This method determines the index of the worker thread (as `hash(etype+id) mod num_threads`) and puts the task into its
+local queue.
 
 Each thread reads tasks from its queue and processes them.
 
@@ -118,10 +120,37 @@ which determines the target worker process index and put the task to the global 
 
 ### Acknowledging tasks
 
-TODO
+Each task received from RabbitMQ must be acknowledged when it is successfully processed (unacknowledged tasks are kept
+in the queue and re-delivered in case the worker disconnects (e.g. crashes) and connects again).
+ 
+Tasks are being acknowledged automatically by `UpdateManager` when they are read from local queue, just before they 
+are passed for processing.
+
+Therefore, in case of unexpected worker shutdown, the tasks "pre-fetched" in local queues are still unacknowledged 
+and will be re-delivered after recovery.
+However, all the tasks currently being processed are lost
+(this is because we do not know in which phase the processing was interrupted and therefore if some changes were 
+already made; also, one of these tasks may be the cause of the crash, so we don't want it to be re-delivered).
 
 
 ### Task format
 
-TODO
+*TODO: move to separate page*
 
+Each task is a 3-tuple specifying the entity record to work with and the list of operations to perform:
+
+* `etype`: Type of the entity, e.g. `'ip'` or `'asn'`.
+* `eid`: Identifier of the entity, e.g. `'1.2.3.4'` or `2852`
+* `requested_changes`: A list of n-tuples specifying the operations to perform. Each tuple has the following format:
+    * `(operation, key, [value/params, ...])`
+    * Generally they usually mean to perform given operation (e.g. `set`, `add`, `add_to_set`) with the value of given
+      attribute (key) in the record.
+    * A special operation type is `event`, which does not change any attribute, but can be used to trigger handler 
+      functions in the modules. The second parameter is then the event name (which should start with `!` by convention).
+    * If the operation is prefixed by `*`, it is *weak*, which means to not create the entity record if it does not 
+      exist (default is to create a new one in such case).
+    * Full documentation is currently only available as a comment in the beginning of the
+      [update_manager.py](https://github.com/CESNET/NERD/blob/master/NERDd/core/update_manager.py) file. 
+
+In the queueing system, the tasks are encoded as JSON strings (witch a special way of encoding and decoding 
+datetime and timedelta objects).

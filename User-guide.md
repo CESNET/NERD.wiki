@@ -116,9 +116,11 @@ at the bottom of the page.
 
 The IP detail page contains links to records of other entity types - BGP prefixes, ASNs, IP blocks and organizations.
 They mostly contain just basic identifying information,
-since they mostly serve to capture relationships between those entities
-- i.e. under which BGP prefixes and ASNs are the IP addresses announced to be originated from,
-and to which organization and which IP block the address belong to according to RIR's whois databases. 
+since they mostly serve to capture relationships between those entities - i.e. under which BGP prefixes
+and ASNs are the IP addresses announced to be originated from
+(according to [whois.cymru.com](https://whois.cymru.com/)),
+and to which organization and which IP block the address belong to according to RIR's whois databases
+(querying whois servers directly). 
 
 The only additional information is stored in ASN records.
 They contain a BGP rank value provided by CIRCL (see [bgpranking.circl.lu](https://bgpranking.circl.lu/))
@@ -137,4 +139,4 @@ under a user account with corresponding privileges set.
 
 An account is also needed to access the API.
 
-Currently, the accounts must be created manually by the system administrators - contact them if you need an account.
+Currently, the accounts must be created manually by the system administrators - contact us if you need an account.
