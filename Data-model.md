@@ -1,15 +1,16 @@
-_Note: This is about the main database of entities (IP, ASN, ...), events/alerts are stored in a separate database ([EventDB](EventDB))_
-
 # Organization of the database
 
 All data about _entities_ are stored in **MongoDB**. There is a _collection_ for each _entity type_, containing a _record_ (a JSON document) for each entity.
 
 There are currently these **collections/entity types**:
 
-collection | description | data type `_id` keys
+collection | description | data type of `_id` keys
 ---------- | ----------- | ------------------------
-ip   | IPv4 address | string (dotted-decimal)
-asn  |  Autonomous system | number
+`ip`   | IPv4 address | int <small>(automatically converted to dotted decimal in Python code)</small>
+`bgppref` | BGP prefix | string <small>(format `a.b.c.d/x`)</small>
+`asn`  |  Autonomous system | int
+`ipblock` | Allocated/assigned IP block (from whois database) | string <small>(format: `a.b.c.d - e.f.g.h`)</small>
+`org` | Organization (from whois database) | string (format: `rir:netname`)
 
 # Records and attributes
 

@@ -21,6 +21,7 @@ Attributes specific for records of type `ip`.
 
 attribute name | [type/format](Data-model#generic-formats-of-attribute-values) | description
 -------------- | ------------------------------------------------------------- | -----------
+`_id`               | int | Record ID, the IP address as integer (presented to user as string in normal dotted-decimal format)
 `events`            | list-of-objects, key: `date,cat,node` | Number of events for each date, category and node.
 `events[].date`     | string `YYYY-MM-DD` | Date of events (according to DetectTime in UTC)
 `events[].cat`      | string    | Category of events (as in IDEA format, without dots, multiple Categories in an event are joined by `+`, e.g. `AttemptExploit+Malware`)
@@ -29,6 +30,7 @@ attribute name | [type/format](Data-model#generic-formats-of-attribute-values) |
 `events_meta`       | _(group)_ | _Other meta-information about reported alerts/events._
 `events_meta.total` | int       | Total number of events in the DB for this IP (within last 90 days by default)
 `events_meta.total{1,7,30}` | int | Total number of events in last 1, 7, 30 days, respectively. _(Note: events received in N previous whole days and in the current day are counted; for example, `total1` may span 24 to 48 hours, depending on time of the query)_
+`events_meta.types` | list of strings | Prevalent categories of events (used for tagging)
 `last_activity`     | datetime  | Timestamp of last reported event
 `_keep_alive`       | _(group)_ | All keep alive tokens, which are used for cleaning purposes
 `_keep_alive.warden`| datetime  | Timestamp of expiration of the IP alert from Warden
@@ -38,19 +40,16 @@ attribute name | [type/format](Data-model#generic-formats-of-attribute-values) |
 `geo.ctry`          | string    | Country code (2-letter code defined by [ISO 3166](https://en.wikipedia.org/wiki/ISO_3166-1#Current_codes)).
 `geo.city`          | string    | City
 `geo.tz`            | string    | Timezone (as a string, e.g. Europe/Prague)
+`bgppref`           | string (CIDR) | Smallest BGP prefix containing the IP address (taken from [asn.cymru.com](https://asn.cymru.com/))  
 `bl`                | list-of-objects, key: `n` | Presence of IP on various blacklists at various times.
 `bl[].n`            | string    | Name of the blacklist.
 `bl[].v`            | int (0 or 1) | Whether IP was present on the blacklist when last queried.
 `bl[].t`            | datetime  | Timestamp of the last query of the blacklist.
 `bl[].h`            | list of datetime | Timestamps of queries with positive results, i.e. the IP was present on the blacklist.
-`as_maxmind`        | _(group)_ | _AS information according to [MaxMind GeoLite ASN DB](http://dev.maxmind.com/geoip/legacy/geolite/)._
-`as_maxmind.num`    | int       | AS number
-`as_maxmind.description` | string | AS name/description
-`as_rv`             | _(group)_ | _AS information according to RouteViews and CIRD report_
-`as_rv.num`         | int       | AS number (source: [RouteViews](http://www.routeviews.org/)'s DNS zone mapping IPs to origin ASNs (originas.bz2 [here](http://archive.routeviews.org/dnszones/)).
-`as_rv.description` | string    | Name of ASN in `as_rv.num` (source: [CIDR report](http://www.cidr-report.org/) ([data file](http://www.cidr-report.org/as2.0/autnums.html)))
+`dbl`               | list-of-object, key: `n` | Presence of a domain associated with this IP (according to CESNET's Passvie DNS database) on a domain blacklist. Format is the same as for `bl`.
 `caida_as_class`    | string, conf  | Class of IP's ASN according to [CAIDA AS classification dataset](http://www.caida.org/data/as-classification). May be `access` (transit or access network), `enterprise`, `content` or `unknown`. Confidence is set based on source of data (peerDB or inferred by machine learning) and whether as_maxmind.num and as_rv.num are both set and equal or not.
 `hostname_class`    | list of strings | Classes/tags derived from hostname, either based on well-known domain names, or on matching a configured regular expression. May be `research_scanner`, `dynamic`, `nat`, etc. (configurable in nerdd.cfg)
+`reserved_range`    | int (0 or 1) | Whether the IP address belongs to some of the IPv4 ranges reserved for special purposes.
 `rep`               | float     | Reputation score. (Experimental) Simple computation based on non-lineraly tranformed number of events and number of nodes per day, with linearly decreasing weight of older days (up to 14 days). Currently treats all alert categories the same.
 `tags`              | special (TODO) | Various tags assigned to the IP.
 
@@ -58,7 +57,51 @@ attribute name | [type/format](Data-model#generic-formats-of-attribute-values) |
 
 Attributes specific for records of type `asn`.
 
-TODO
+attribute name | [type/format](Data-model#generic-formats-of-attribute-values) | description
+-------------- | ------------------------------------------------------------- | -----------
+`_id`          | int | Record ID, the ASN as a number
+`bgppref`      | list of strings (CIDR format) | List of BGP prefixes announced by this ASN (only those with a record in NERD, not the complete routing information) (reference to `bgppref` collection)
+`org`          | string (`rir:netname`) | Organization ID this ASN belongs to according to whois information (reference to `org` collection)
+`rir`          | string | Regional registry (RIR) this ASN belongs to (one of `ripe`, `arin`, `apnic`, `afrinic`, `lacnic`)
+`name`         | string | Name of the ASN
+`circl_bgp_rank` | float | BGP Rank from CIRCL's [BGPRanking service](https://www.circl.lu/projects/bgpranking/) (a number expressing portion of known malicious IP addresses in the ASN)
+
+# `bgppref` attributes
+
+Records of type `bgppref` are just auxiliary - they mostly serve to enable mapping between IP addresses and ASNs.
+
+Attributes specific for records of type `bgppref`.
+
+attribute name | [type/format](Data-model#generic-formats-of-attribute-values) | description
+-------------- | ------------------------------------------------------------- | -----------
+`_id`          | string | Record ID, IP prefix in CIDR format
+`asn`          | list of ints | List of ASNs announcing this prefix (only those with a record in NERD, not the complete routing information) (reference to `asn` collection)
+`rep`          | float | Reputation score of the prefix, computed as average of rep. scores of all IP addresses within it (including the ones not in DB, whose score is assumed to be 0)
+`_ref_cnt`     | int | Reference counter, should match the number of IPs in DB belonging to the prefix. Record is removed when counter reaches zero.
+
+# `ipblock` attributes
+
+Attributes specific for records of type `ipblock`.
+
+attribute name | [type/format](Data-model#generic-formats-of-attribute-values) | description
+-------------- | ------------------------------------------------------------- | -----------
+`_id`          | string | Record ID, format: `ip_from - ip_to`, where IPs are IP address in dotted decimal format
+`rir`          | string | Regional registry (RIR) this IP block belongs to (one of `ripe`, `arin`, `apnic`, `afrinic`, `lacnic`)
+`name`         | string | Name of the block in whois database
+`descr`        | string | Description of the block in whois database
+`status`       | string | Status of the block, `ALLOCATED`, `ASSIGNED`, etc.
+`_ref_cnt`     | int | Reference counter, should match the number of IPs in DB belonging to the block. Record is removed when counter reaches zero.
+
+# `org` attributes
+
+Attributes specific for records of type `org`.
+
+attribute name | [type/format](Data-model#generic-formats-of-attribute-values) | description
+-------------- | ------------------------------------------------------------- | -----------
+`_id`          | string | Record ID, format: `rir:whois_id`, where `rir` is one of  `ripe`, `arin`, `apnic`, `afrinic`, `lacnic`, and `whois_id` is the org identifier in corresponding whois database.
+`name`         | string | Organization name as present whois database
+`address`      | string | Organization address as present whois database
+`_ref_cnt`     | int | Reference counter, should match the number of IP block and ASN records in DB pointing to this organization. Record is removed when counter reaches zero.
 
 # Special formats of attributes
 

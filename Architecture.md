@@ -1,22 +1,23 @@
-NERD system consists of the following components:
-* **NERDd** - modular daemon which does most of the data processing.
-  * Core components - UpdateManager, database wrappers, Scheduler, ...
-  * NERD modules (plug-ins) - various modules for acquiring or computing attributes of entites
-* **NERDweb** (frontend)
-  * Web frontend - server part in Flask, client part HTML, CSS, JavaScript (no frameworks, just a few JS libraries)
-  * REST API - written in Flask ([docs](https://gist.github.com/vaclavbartos/062185eab6688d2c20cb1e4eff421947)).
-  * User database
-* **Entity database** - main database storing records of IP addresses and other entities
-* **Event database** - stores a copy of each alert (IDEA message) received from Warden
-* **Cron scripts** - various shell scripts run by cron, e.g. for removing old records from DB, downloading blacklists and GeoIP database, etc.
-* Configuration, various data files, ...
 
-Besides the main NERDd daemon and web server (running in Apache via WSGI), the following programs/tools/scripts must be installed, configured and running:
-* MongoDB - used for Entity database
-* PostrgeSQL - used for Event database and by web for user accounts
-* DNS server (e.g. BIND) - some data are available as downloadable DNS zones, they're loaded into a local DNS server which is then queried by NERD; it also relays other DNS queries (hostname resolution, DNSBL)
-* Warden filer - periodically downloads alerts from [Warden](https://warden.cesnet.cz) to a directory, where they're picked up by EventReceiver module.
+Logically, NERD system consists of the following parts:
+* **Backend (NERDd)** - a set of programs which do most of the data processing. Described in more detail below.
+* **Frontend (NERDweb)** - web server written in Flask, providing simple web portal and [API](RESTful-API) to access all the data.
+* **Entity database** - the main database storing records of IP addresses and other entities.
+* **Event database** - (optional) a database to store a copy of each alert (IDEA message) received from Warden (the main NERD instance currently uses database of the [Mentat](https://mentat.cesnet.cz/) project instead)
+* Configuration, various data files, etc.
 
 The architecture is depicted on the following picture:
 
-<img src="https://github.com/CESNET/NERD/raw/master/doc/architecture.png" width="750px" alt="Architecture">
+![Architecture scheme](https://github.com/CESNET/NERD/raw/master/doc/arch-parallel.png)
+
+The backend part is a scalable system consisting of several components, some of them able to run in multiple instances in parallel:
+* **Worker processes** - The core of the system where all record processing is done. Each worker reads *tasks* from the main queue, performs requested updates to entity records and calls plug-in modules to fetch or compute additional data (see [Task processing](Task-processing) for more details).
+  * All secondary data are processed by plug-in modules in the workers.
+* **Primary data receivers** - Modules fetching data about malicious IP addresses from primary sources. They create tasks in the main queue to create or update IP records.
+* **Updater** - A simple module that issues a task to perform periodic update once per day for each record in the database (each record is updated at different time, so updates are spread across the whole day to achieve constant system load).
+* **Main task queue** - A system of queues to distribute tasks to workers. See [Task distribution](Task-distribution) for details.
+* **Redis** - In-memory key-value database for caching various data (e.g. blacklists) and to store processing statistics.
+* **Data download scripts** - Various scripts to periodically download and cache external data, such as blacklists, geolocation database, etc. Some of the data are stored as local files and loaded by worker plug-in modules, others are stored in Redis, where the modules can read them.
+
+All the processes are run and monitored by a [supervisord](http://supervisord.org/) daemon.
+

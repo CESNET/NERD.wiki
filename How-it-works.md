@@ -1,12 +1,14 @@
 # How it works - basics
 
-NERD receives data about malicious behavior of IP addresses (or potentially other network entites) and keeps a record for each such malicious entity.
+NERD receives data about malicious behavior of IP addresses (or potentially other network entities) from various sources and keeps a record for each such malicious entity.
 The record contains metadata about detected events (alerts) and various other data related to the entity.
 The goal is to have all security related information about malicious IPs in one place.
 
 ## Data
 
 ### Basic data classification
+
+The main data element in NERD is *entity record*, a record representing an *entity* (e.g. IP address) by a set of *attributes*. All the data in NERD can be divided into two classes:
 
 * **Primary data**
   * Data about malicious behavior of IP addresses that may result in creation of a new IP record (i.e. if the IP is not in the Entity DB yet, it's added)
@@ -24,7 +26,7 @@ There are currently other types of records in Entity DB - for **BGP prefixes**, 
 
 ### Record creation and updates
 
-When an alert about previously unseen IP address is received, a new record for that IP is created in Entity DB and various other information (secondary data) about the IP are fethed from external sources and/or computed. If needed, a record for corresponding ASN, IP block, etc. may be created.
+When an alert about previously unseen IP address is received, a new record for that IP is created in Entity DB and various other information (secondary data) about the IP are fetched from external sources and/or computed. If needed, a record for corresponding ASN, IP block, etc. is created.
 When an alert about already known address is received, only metadata about the alerts (e.g. number of alerts per category and day) are updated and attributes depending on it (e.g. reputation score) recomputed.
 
 All data are periodically updated, usually once per day or week. For some data history is stored as well (currently only for blacklists).
@@ -32,13 +34,13 @@ All data are periodically updated, usually once per day or week. For some data h
 IP records are deleted after a defined time of inactivity, i.e. when no alert about the IP is received for that time. If some alert is received, it will extend IP record lifetime for X days. X depends on the source the alert came from. By default it is 14 days if the alert was from Warden and 180 days if the alert was from MISP.
 
 ## Modules
-(TODO)
 
-All data processing, i.e. receiving primary data and computing and updating secondary data, is done in NERDd by a set of *modules* (see [Architecture](Architecture)).
-Each module manages a specific type of data or performs another specific task.
+All data processing, i.e. receiving primary data and computing and updating secondary data, is done by a set of processes forming the backend system of NERD.
+This system is highly modular, with a core processing component (workers), *primary modules* for receiving data from primary sources (potentially creating new records) and *secondary modules* for fetching or computing the supplementary data.
+Each module is usually responsible for a single data source, setting one attribute or a set of related attributes.
 
-Individual pieces of information stored in an entity record are called *attributes* (for more details, see [Data model](Data-model)).
-Each attribute (or a set of related attributes) is usually managed by a single module.
+See [Architecture](Architecture) page for more details.
+
 
 TODO 
 - principle of update requests, handler functions, update cascade
