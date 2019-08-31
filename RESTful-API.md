@@ -204,6 +204,9 @@ Parameters:
   - `subnet`: CIDR prefix of IP addresses to search.
   - `hostname`: Suffix of hostname associated to the IP address by its reverse DNS record.
   - `country`: 2-letter ISO code of the country.
+  - `asn`: Autonomous system number
+  - `cat`: Event category, i.e. only return IP addresses with at least one alert of given category (see web form for possible values).
+  - `cat_op`: `and` or `or`, if multiple categories are specified, this tells whether any of or apply (default: `or`).
   - `blacklist`: Name of blacklist IP must be listed on. Repeat parameter to specify multiple blacklists.
   - `bl_op`: `and` or `or`, if multiple blacklists are specified, this tells whether IP must be on all or any of them to match the filter (default: `or`).
   - `tag`: Name of tag that should be assigned to IP. Repeat parameter to specify multiple tags.
