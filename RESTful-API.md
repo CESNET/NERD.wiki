@@ -213,12 +213,13 @@ Parameters:
   - `tag_op`: `and` or `or`, if multiple tags are specified, this tells whether all or any of them should be present to match the filter (default: `or`).
   - `tag_conf`: Minimal confidence of tags to be considered as present (default: 0.5).
 - Other params:
-  - `limit`: Maximum number of results returned, `0` means unlimited (allowed only if `o=list`) (default: 20 if `o=json`, unlimited if `o=list`.
+  - `limit`: Maximum number of results returned, allowed range `1-10000`, or `0` = unlimited (allowed only if `o=list` or with a special permission),  (default: 20 if `o=json`, unlimited if `o=list`.
   - `sortby`: Sort the results according to given field. Possible options:
-     - `events`, `rep`, `ts_added`, `ts_last_event`, `ip`
+     - `events`, `rep`, `ts_added`, `last_activity`, `ip`
   - `asc`: If set to `1`, sort in ascending order (default: `0` = descending order).
   - `o`: Specifies output format. Possible values:
      - `json` (default) - JSON array with a basic IP record for each matching IP (see above what a basic record contains)
+     - `short` - JSON array containing only `_id`, `rep` and `tags` fields.
      - `list` - Plain-text list of matching IPs is returned (one IP per line).
 
 # Bulk querying
