@@ -1,4 +1,4 @@
-Reta-limiting is applied to all accesses to NERD, both via web interface and API. By default, each user can make **one query per second** (short bursts of faster queries are allowed, see below). When the rate-limit is exceeded, error `429 Too many requests` is returned.
+Rate-limiting is applied to all accesses to NERD, both via web interface and API. By default, each user can make **one query per second** (short bursts of faster queries are allowed, see below). When the rate-limit is exceeded, error `429 Too many requests` is returned.
 
 Rate-limiting is applied per user (or source IP address if no user is logged in). Accesses via web interface and API are counted together. It is possible to configure a different limit for a specific user if needed -- contact admins if you need to query NERD more often.
 
