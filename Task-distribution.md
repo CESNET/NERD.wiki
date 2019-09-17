@@ -73,7 +73,7 @@ the *queues* are named `nerd-worker-{}` and `nerd-worker-{}-pri` (where `{}` is 
  
 The whole queue architecture is depicted in the picture below.
 
-<img src="https://github.com/CESNET/NERD/raw/parallel/doc/task_distribution.png" width="750px" alt="Task distribution scheme">
+<img src="https://github.com/CESNET/NERD/raw/master/doc/task-distribution.png" width="750px" alt="Task distribution scheme">
 
 
 ### Distribution of tasks to workers
