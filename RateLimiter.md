@@ -1,4 +1,4 @@
-Rate limiting in NERD is implemented by `RateLimiter` class ([/NERDweb/ratelimit.py](https://github.com/CESNET/NERD/blob/master/NERDweb/ratelimit.py). It's based on [token bucket](https://en.wikipedia.org/wiki/Token_bucket) algorithm.
+Rate limiting in NERD is implemented by `RateLimiter` class ([/NERDweb/ratelimit.py](https://github.com/CESNET/NERD/blob/master/NERDweb/ratelimit.py)). It's based on [token bucket](https://en.wikipedia.org/wiki/Token_bucket) algorithm.
 
 One `RateLimiter` object should be instantiated for each resource with limited access (currently used only for web/API access in NERD; it is therefore instantiated only once in `nerd_main.py`).
 
