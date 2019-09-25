@@ -224,12 +224,18 @@ Parameters:
 
 # Bulk querying
 
-    <base_url>/ip/bulk/<f>
+    <base_url>/ip/bulk/
 
 Endpoint for bulk IP address queries about the reputation score. 
-IP addresses can be passed either in binary format (4 bytes, big endian, no separator) or in a text format (ASCII, each IP separated with comma). 
-IP addresses are passed as raw data in POST form. 
-Format is selected by querying with header field "Content-Type: text/plain" for text format or "Content-Type: application/octet-stream" for binary format.
+A list of IP addresses is passed as raw data in POST request. It can be passed either in binary format (4 bytes per IP address, big endian, no separator) or in a text format (ASCII, each IP separated with comma, no spaces). 
+The format is selected by querying with header field `Content-Type: text/plain` for text format or `Content-Type: application/octet-stream` for binary format.
 
-Returned data contain a list of reputation scores for each IP address queried in the same order IPs were passed to API. (text format) 
-Returned data contain an octet stream. Each 8 bytes represent a double precision data type. (binary format)
+Returned data contain a list of reputation scores for each IP address queried in the same order IPs were passed to API, either as ASCII-coded decimal numbers, one per line (text format), or as an octet stream, where each 8 bytes represent a score in double precision data type (binary format).
+
+Example:
+
+    $ curl -H "Authorization: TOKEN" -H "Content-Type: text/plain" https://nerd.cesnet.cz/nerd/api/v1/ip/bulk/ --data "198.51.100.1,198.51.100.222,192.168.1.1"
+    0.8357142857142856
+    0.0
+    0.4514285714285714
+
