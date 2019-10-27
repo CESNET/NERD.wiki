@@ -96,15 +96,15 @@ Returned fields:
         - `ts_added`       (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last added.
         - `ts_last_update` (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last updated.
 - `bgppref`        (object) BGP prefix in which the IP address belongs.
-    - `_id`            (string) BGP prefix. (e.g. 198.51.0.0/16)
+    - `_id`            (string) BGP prefix. (e.g. `198.51.0.0/16`)
     - `rep`            (float) Reputation score.
     - `ts_added`       (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last added.
     - `ts_last_update` (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last updated.
 - `ipblock`        (object) IP block in which the IP address belongs
-    - `_id`            (string) NetRange. (e.g. 198.51.100.0 - 198.51.100.255)
+    - `_id`            (string) NetRange. (e.g. `198.51.100.0 - 198.51.100.255`)
     - `rep`            (float) Reputation score.
     - `name`           (string) Name of the IP block.
-    - `descr`          (string) Desctiption of the IP block.
+    - `descr`          (string) Description of the IP block.
     - `rir`            (string) Name of Regional Internet Register.
     - `status`         (string) Status describing whether the block is directly assigned, reallocated atc.
     - `ts_added`       (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last added.
@@ -118,16 +118,16 @@ Returned fields:
 - `geo`            (object) Geolocation information
     - `ctry`           (string) Country (2-letter ISO code)
     - `city`           (string) City
-    - `tz`             (string) Timezone name (e.g. Europe/Prague)
+    - `tz`             (string) Timezone name (e.g. `Europe/Prague`)
 - `ts_added`       (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was created, this is usually the time of the first reported incident.
 - `ts_last_update` (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time the record was last updated.
 - `ts_last_event`  (string, `YYYY-mm-ddTMM:HH:SS`, UTC) Time of the last event related to this IP.
-- `bl` (array of objects) Information about presence of IP on blacklists
+- `bl` (array of objects) Information about presence of IP on blacklists.
   - Array of objects with following fields (`name` is the key):
-    - `name`        (string) Name of the blacklist
-    - `last_result` (bool) `True` if IP was present on the blacklist when last checked
-    - `last_check`  (string `YYYY-mm-ddTMM:HH:SS`, UTC) Time of last check
-    - `history`     (array of time-strings) Array of times when IP was found on the blacklist
+    - `name`        (string) Name of the blacklist.
+    - `last_result` (bool) `true` if IP was present on the blacklist when last checked, `false` otherwise.
+    - `last_check`  (string `YYYY-mm-ddTMM:HH:SS`, UTC) Time of last check.
+    - `history`     (array of time-strings) Array of times when IP was found on the blacklist.
 - `events` (array of objects) Number of reported events per day, node and category.
   - Array of objects with following fields ([`date`,`cat`,`node`] is the key):
     - `date`  (string, `YYYY-mm-dd`, UTC) Date
@@ -213,7 +213,7 @@ Parameters:
   - `tag_op`: `and` or `or`, if multiple tags are specified, this tells whether all or any of them should be present to match the filter (default: `or`).
   - `tag_conf`: Minimal confidence of tags to be considered as present (default: 0.5).
 - Other params:
-  - `limit`: Maximum number of results returned, allowed range `1-10000`, or `0` = unlimited (allowed only if `o=list` or with a special permission),  (default: 20 if `o=json`, unlimited if `o=list`.
+  - `limit`: Maximum number of results returned, allowed range `1-10000`, or `0` = unlimited (allowed only if `o=list` or with a special user permission),  (default: 20 if `o=json`, unlimited if `o=list`).
   - `sortby`: Sort the results according to given field. Possible options:
      - `events`, `rep`, `ts_added`, `last_activity`, `ip`
   - `asc`: If set to `1`, sort in ascending order (default: `0` = descending order).
@@ -229,7 +229,7 @@ Parameters:
 Endpoint for bulk IP address queries about the reputation score. 
 IP addresses can be passed either in binary format (4 bytes, big endian, no separator) or in a text format (ASCII, each IP separated with comma). 
 IP addresses are passed as raw data in POST form. 
-Format is selected by querying with header field "Content-Type: text/plain" for text format or "Content-Type: application/octet-stream" for binary format.
+Format is selected by querying with header field `Content-Type: text/plain` for text format or `Content-Type: application/octet-stream` for binary format.
 
 Returned data contain a list of reputation scores for each IP address queried in the same order IPs were passed to API. (text format) 
 Returned data contain an octet stream. Each 8 bytes represent a double precision data type. (binary format)

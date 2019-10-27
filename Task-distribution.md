@@ -114,7 +114,7 @@ Each thread reads tasks from its queue and processes them.
 
 If, during task processing, an update of another entity record is required, a new task is issued by calling
 `UpdateManager.update()`.
-This method passes the task to an instance of `TaskQueueWriter` (currently one instance for each thread),
+This method passes the task to an instance of `TaskQueueWriter`,
 which determines the target worker process index and put the task to the global queue.
 
 
