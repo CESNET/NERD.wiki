@@ -8,6 +8,12 @@ The main NERD instance, running at [nerd.cesnet.cz](https://nerd.cesnet.cz/), ai
 
 NERD is developed and operated by [CESNET](https://www.cesnet.cz/).
 
+_This software was developed within the scope of the Security Research
+Programme of the Czech Republic 2015 - 2020 (BV III / 1 VS) granted by
+the Ministry of the Interior of the Czech Republic under the project No.
+VI20162019029 The Sharing and analysis of security events in the Czech
+Republic._
+
 ## User Guide
 
 See [User Guide](User-Guide) to learn how to use the web interface and what individual data elements mean.
