@@ -23,7 +23,7 @@ To change the number of worker processes, the following process must be followed
 1. Stop all workers.
 1. Reconfigure:
    * Delete and recreate queues in RabbitMQ using `/nerd/scripts/rmq_reconfigure.sh N`, where `N` is the new number of worker processes.
-   * Change the `worker_processes` key in `/etc/nerd/nerdd.yml`.
+   * Change the `worker_processes` key in `/etc/nerd/nerd.yml`.
    * Change the `numprocs` key in `/etc/nerd/supervisord.conf.d/workers.ini`.
 1. Reload supervisord (`supervisorctl reload`) and start all components again.
 
