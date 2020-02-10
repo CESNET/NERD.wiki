@@ -21,10 +21,10 @@ To change the number of worker processes, the following process must be followed
 1. Stop all processes generating tasks (i.e. primary input modules and updater).
 1. Wait until all tasks are processed (i.e. all `nerd-worker-#` queues are empty).
 1. Stop all workers.
-1. Reconfigure:
-   * Delete and recreate queues in RabbitMQ using `/nerd/scripts/rmq_reconfigure.sh N`, where `N` is the new number of worker processes.
-   * Change the `worker_processes` key in `/etc/nerd/nerd.yml`.
-   * Change the `numprocs` key in `/etc/nerd/supervisord.conf.d/workers.ini`.
+1. Change the `worker_processes` key in `/etc/nerd/nerd.yml`.
+1. Change the `numprocs` key in `/etc/nerd/supervisord.conf.d/workers.ini`.
+1. Reload Apache (`systemctl reload httpd`)
+1. Delete and recreate queues in RabbitMQ using `/nerd/scripts/rmq_reconfigure.sh N`, where `N` is the new number of worker processes.
 1. Reload supervisord (`supervisorctl reload`) and start all components again.
 
 
