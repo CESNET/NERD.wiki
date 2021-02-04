@@ -1,3 +1,7 @@
+**Disclaimer**: This is an old proposal, the actual implementation has been done as a standalone package and is a little different, see: https://github.com/CESNET/EventCountLogger
+
+---
+
 EventCountLogger is a module for counting number of events within defined time intervals in a distributed environment.
 
 In consists of several parts:
