@@ -12,11 +12,11 @@ Assuming you have Vagrant installed, all you need to do is:
 cd <root of NERD git repository>
 vagrant up   # create and run the VM
 # wait, it may take quite a long time to install everything
+# read the instructions printed at the end
 vagrant ssh  # SSH into the VM
 
-systemctl start nerd-supervisor
+sudo systemctl start nerd-supervisor
 ```
-
 There are several web interfaces running in the VM, available from the host:
 - NERD web: `http://localhost:8080/nerd/`
 - Supervisor GUI: `http://localhost:9001/`
@@ -27,7 +27,9 @@ Inside Vagrant VM, the host's current directory (i.e. the git repository) is mou
 To do some data processing, you need to copy some `.idea` files into `/data/warden_filer/warden_receiver/incoming`.
 Or configure warden_filer to read data from a Warden server.
 
-The NERD web interface is run automatically as part of Apache via WSGI. To reload it (e.g. after some files are changed), it's sufficient to "update" `wsgi.py`, e.g. `touch /nerd/NERDweb/wsgi.py`.
+The NERD web interface is run automatically as part of Apache via WSGI. To reload it (e.g. after some files are changed), run `sudo systemctl reload httpd`.
+
+The backend components can be controlled via `nerdctl` (an alias for `supervisorctl -c /etc/nerd/supervisord.conf`). Logs can be found in `/var/log/nerd/`.
 
 *Note: The VM sometimes hangs under high load, e.g. when processing all data from CESNET's Warden. It seems related to kernel and network interface, but I don't know exact reason or solution. Anyway, the Vagrant VM is intended only for quick testing of new features, not for continuous running under high load.*
 
