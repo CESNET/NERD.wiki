@@ -11,8 +11,16 @@ Algorithm - when a request is attempted:
 * Try to load number of tokens and time of last request for the user (Redis keys `<user>:c` and `<user>:t`)
   * If they don't exist, set the number of tokens to user's bucket size
   * If they do exist, compute how many token there should be, based on current time, time of last query and last number of tokens
-* Store current number of tokens and current time into Redis
-* If `current number of tokens > cost` (`1` by default), retrun True (success), otherwise return False (rate-limit exceeded)
+* The use of tokens works in two modes:
+  * If the parameter `wait = True`, then
+    * If the `current number of tokens > cost` (`1` by default), return True (success).  
+      If `current number of tokens < cost` and `current number of tokens > 0`, the cost is deducted from the tokens, the current number of tokens and 
+      the current time are saved in Redis. After that, the process goes into sleep mode until the value of the tokens is greater than or equal to 0. 
+      Return True (success).
+      Otherwise, return False (rate-limit exceeded)
+  * If the parameter `wait = False`, then
+    * If `current number of tokens > cost` (`1` by default), return True (success), otherwise return False (rate-limit exceeded)
+      Store current number of tokens and current time into Redis
 
 Rate-limiting is configured in [nerdweb.yml](https://github.com/CESNET/NERD/blob/master/etc/nerdweb.yml#L50), group `rate-limit`. It contains:
 - Redis connection parameters (hostname, port, database index). It's recommended to use separate database (DB index or Redis instance) for these purposes.
