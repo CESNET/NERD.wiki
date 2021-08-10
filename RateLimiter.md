@@ -1,4 +1,4 @@
-Rate limiting in NERD is implemented by `RateLimiter` class ([/NERDweb/ratelimit.py](https://github.com/CESNET/NERD/blob/master/NERDweb/ratelimit.py)). It's based on [token bucket](https://en.wikipedia.org/wiki/Token_bucket) algorithm.
+Rate limiting in NERD is implemented by `RateLimiter` class ([/NERDweb/ratelimit.py](https://github.com/CESNET/NERD/blob/master/NERDweb/ratelimit.py)). It's based on [token bucket](https://en.wikipedia.org/wiki/Token_bucket) algorithm. There's also a an automatic slow-down of requests by artificially delaying responses when there's not enough tokens (only works with sequential reuqests, when multiple requests are performed in parallel, error `426 Rate-limit exceeded` is returned if no tokens are remaining).
 
 One `RateLimiter` object should be instantiated for each resource with limited access (currently used only for web/API access in NERD; it is therefore instantiated only once in `nerd_main.py`).
 
@@ -29,5 +29,3 @@ Rate-limiting is configured in [nerdweb.yml](https://github.com/CESNET/NERD/blob
 User-specific `bucket_size` and `token_per_sec` can be configured in user database - fields `rl_bs` and `rl_tps`.
 
 To disable rate-limiting for some account, set `rl_tps` to infinity (`'Infinity':float` in PSQL).
-
-**TODO:** Option to wait until enough tokens are available to make a request, instead of returning the error.
