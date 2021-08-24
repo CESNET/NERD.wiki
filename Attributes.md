@@ -52,6 +52,16 @@ attribute name | [type/format](Data-model#generic-formats-of-attribute-values) |
 `reserved_range`    | int (0 or 1) | Whether the IP address belongs to some of the IPv4 ranges reserved for special purposes.
 `rep`               | float     | Reputation score. (Experimental) Simple computation based on non-lineraly tranformed number of events and number of nodes per day, with linearly decreasing weight of older days (up to 14 days). Currently treats all alert categories the same.
 `tags`              | special (TODO) | Various tags assigned to the IP.
+`otx_pulses`        | list-of-object, key: `pulse_id` | Pulse with information about a malicious IP address.
+`otx_pulses[].pulse_id` | string | Unique pulse ID
+`otx_pulses[].pulse_name` | string | Pulse name
+`otx_pulses[].author_name` | string | The name of the pulse creator
+`otx_pulses[].pulse_created` | datetime | The time when the pulse was created
+`otx_pulses[].pulse_modified` | datetime | The time when the pulse was last changed
+`otx_pulses[].indicator_created` | datetime | The time when the indicator was created
+`otx_pulses[].indicator_expiration` | datetime | The time when the indicator expires
+`otx_pulses[].indicator_role` | string | The type of threat from the IP address
+`otx_pulses[].indicator_title` | string | Detailed description of the threat
 
 # `asn` attributes
 
