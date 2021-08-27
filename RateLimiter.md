@@ -1,5 +1,14 @@
-Rate limiting in NERD is implemented by `RateLimiter` class ([/NERDweb/ratelimit.py](https://github.com/CESNET/NERD/blob/master/NERDweb/ratelimit.py)). It's based on [token bucket](https://en.wikipedia.org/wiki/Token_bucket) algorithm. There's also a an automatic slow-down of requests by artificially delaying responses when there's not enough tokens (only works with sequential reuqests, when multiple requests are performed in parallel, error `426 Rate-limit exceeded` is returned if no tokens are remaining).
+All requests made through web interface or API are rate-limited - each user (or IP address when no user is logged in) is allowed to perform only a limited number of requests per time interval (by default 1 request per second with bursts of up to 60 requests at once).
 
+## Behavior
+
+It's based on [token bucket algorithm](https://en.wikipedia.org/wiki/Token_bucket): each user has a bucket of tokens with limited capacity, each request consumes one token from the bucket (some resource-demanding requests may consume more). When there are not enough tokens in the bucket, request is not refused (or delayed, see below). Tokens are continually refilled at a configured rate. By default, bucket size is 60 and refill rate is 1 token per second, but both numbers can be changed, even on per-user basis.
+
+There's also a an automatic slow-down of requests by artificially delaying responses when there's not enough tokens (only works with sequential reuqests, when multiple requests are performed in parallel, error `426 Rate-limit exceeded` is returned if no tokens are remaining).
+
+## Implementation
+
+Rate limiting in NERD is implemented by `RateLimiter` class ([/NERDweb/ratelimit.py](https://github.com/CESNET/NERD/blob/master/NERDweb/ratelimit.py)). 
 One `RateLimiter` object should be instantiated for each resource with limited access (currently used only for web/API access in NERD; it is therefore instantiated only once in `nerd_main.py`).
 
 For each user, there is a `bucket_size` and `token_per_sec` parameters, which specify initial/maximum number of tokens and the rate at which tokens are added. Numbers of tokens per each active user are stored in Redis database.
