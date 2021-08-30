@@ -52,7 +52,7 @@ attribute name | [type/format](Data-model#generic-formats-of-attribute-values) |
 `reserved_range`    | int (0 or 1) | Whether the IP address belongs to some of the IPv4 ranges reserved for special purposes.
 `rep`               | float     | Reputation score. (Experimental) Simple computation based on non-lineraly tranformed number of events and number of nodes per day, with linearly decreasing weight of older days (up to 14 days). Currently treats all alert categories the same.
 `tags`              | special (TODO) | Various tags assigned to the IP.
-`otx_pulses`        | list-of-object, key: `pulse_id` | Pulse with information about a malicious IP address.
+`otx_pulses`        | list-of-object, key: `pulse_id` | Pulse with information about a malicious IP address. _Note: One indicator can't occur multiple times in the same pulse, even with different role (tried it, OTX doesn't allow it)_
 `otx_pulses[].pulse_id` | string | Unique pulse ID
 `otx_pulses[].pulse_name` | string | Pulse name
 `otx_pulses[].author_name` | string | The name of the pulse creator
