@@ -37,4 +37,4 @@ Rate-limiting is configured in [nerdweb.yml](https://github.com/CESNET/NERD/blob
 
 User-specific `bucket_size` and `token_per_sec` can be configured in user database - fields `rl_bs` and `rl_tps`.
 
-To disable rate-limiting for some account, set `rl_tps` to infinity (`'Infinity':float` in PSQL).
+To disable rate-limiting for some account, set `rl_tps` to infinity (`'Infinity'::float` in PSQL).
