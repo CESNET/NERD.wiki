@@ -33,8 +33,10 @@ attribute name | [type/format](Data-model#generic-formats-of-attribute-values) |
 `events_meta.types` | list of strings | Prevalent categories of events (used for tagging)
 `last_activity`     | datetime  | Timestamp of last reported event
 `_keep_alive`       | _(group)_ | _Keep alive tokens, which are used for cleaning purposes_
-`_keep_alive.warden`| datetime  | Timestamp of expiration of the IP alert from Warden
-`_keep_alive.misp`  | datetime  | Timestamp of expiration of the IP alert from MISP
+`_keep_alive.warden`| datetime  | Timestamp of expiration of the IP based on alerts from Warden
+`_keep_alive.misp`  | datetime  | Timestamp of expiration of the IP based on events from MISP
+`_keep_alive.long_active`   | datetime  | Timestamp of expiration of the IP due to it being active for a long time
+`_keep_alive.highly_active` | datetime  | Timestamp of expiration of the IP due to high number of events
 `hostname`          | string    | Hostname associated to IP address, acquired by PTR DNS query, `None/null` if the query returned `NXDOMAIN` or another error
 `geo`               | _(group)_ | _Geolocation info (based on [MaxMind GeoLite2 City DB](http://dev.maxmind.com/geoip/geoip2/geolite2/))._
 `geo.ctry`          | string    | Country code (2-letter code defined by [ISO 3166](https://en.wikipedia.org/wiki/ISO_3166-1#Current_codes)).
@@ -52,6 +54,12 @@ attribute name | [type/format](Data-model#generic-formats-of-attribute-values) |
 `reserved_range`    | int (0 or 1) | Whether the IP address belongs to some of the IPv4 ranges reserved for special purposes.
 `rep`               | float     | Reputation score. (Experimental) Simple computation based on non-lineraly tranformed number of events and number of nodes per day, with linearly decreasing weight of older days (up to 14 days). Currently treats all alert categories the same.
 `tags`              | special (TODO) | Various tags assigned to the IP.
+`misp_events`       | list-of-object, key: `misp_instance,event_id` | Information about MISP events containing the IP in one of its attributes.
+`misp_events[].misp_instance` | string | URL of the MISP instance
+`misp_events[].event_id`      | string (FIXME why not int?) | MISP instance's ID of the event
+`misp_events[].tlp`           | string | TLP level associated with the event (normally white or green, higher levels are not pulled into NERD)
+`misp_events[].tag_list`      | list of objects | List of event tags, each is object with two keys - `name` (triple-tag string format) and `colour` (html format)
+`misp_events[].(others)`      | string/datetime/object | Other parameters copied from MISP event: `info`, `org_created`, `role` (IP's role, src or dst), `date`, `last_change`, `threat_level`, `sightings`
 `otx_pulses`        | list-of-object, key: `pulse_id` | Pulse with information about a malicious IP address. _Note: One indicator can't occur multiple times in the same pulse, even with different role (tried it, OTX doesn't allow it)_
 `otx_pulses[].pulse_id` | string | Unique pulse ID
 `otx_pulses[].pulse_name` | string | Pulse name
