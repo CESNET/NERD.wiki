@@ -32,11 +32,11 @@ attribute name | [type/format](Data-model#generic-formats-of-attribute-values) |
 `events_meta.total{1,7,30}` | int | Total number of events in last 1, 7, 30 days, respectively. _(Note: events received in N previous whole days and in the current day are counted; for example, `total1` may span 24 to 48 hours, depending on time of the query)_
 `events_meta.types` | list of strings | Prevalent categories of events (used for tagging)
 `last_activity`     | datetime  | Timestamp of last reported event
-`_keep_alive`       | _(group)_ | _Keep alive tokens, which are used for cleaning purposes_
-`_keep_alive.warden`| datetime  | Timestamp of expiration of the IP based on alerts from Warden
-`_keep_alive.misp`  | datetime  | Timestamp of expiration of the IP based on events from MISP
-`_keep_alive.long_active`   | datetime  | Timestamp of expiration of the IP due to it being active for a long time
-`_keep_alive.highly_active` | datetime  | Timestamp of expiration of the IP due to high number of events
+`_ttl`              | _(group)_ | _Keep alive tokens, which are used for cleaning purposes_
+`_ttl.warden`       | datetime  | Timestamp of expiration of the IP based on alerts from Warden
+`_ttl.misp`         | datetime  | Timestamp of expiration of the IP based on events from MISP
+`_ttl.long_active`  | datetime  | Timestamp of expiration of the IP due to it being active for a long time
+`_ttl.highly_active`| datetime  | Timestamp of expiration of the IP due to high number of events
 `hostname`          | string    | Hostname associated to IP address, acquired by PTR DNS query, `None/null` if the query returned `NXDOMAIN` or another error
 `geo`               | _(group)_ | _Geolocation info (based on [MaxMind GeoLite2 City DB](http://dev.maxmind.com/geoip/geoip2/geolite2/))._
 `geo.ctry`          | string    | Country code (2-letter code defined by [ISO 3166](https://en.wikipedia.org/wiki/ISO_3166-1#Current_codes)).
