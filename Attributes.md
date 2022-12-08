@@ -70,6 +70,10 @@ attribute name | [type/format](Data-model#generic-formats-of-attribute-values) |
 `otx_pulses[].indicator_expiration` | datetime | The time when the indicator expires
 `otx_pulses[].indicator_role` | string | The type of threat from the IP address
 `otx_pulses[].indicator_title` | string | Detailed description of the threat
+`dshield`           | list-of-objects, key: `date` | Data from DShield - number of reports of the IP address and number of targets that reported it (for each day).
+`events[].date`     | string `YYYY-MM-DD` | Date of reports
+`events[].reports`  | int    | How many times the IP address was reported to DShield in given date
+`events[].targets`  | int    | Number of unique targets that reported the IP address in given date
 
 # `asn` attributes
 
