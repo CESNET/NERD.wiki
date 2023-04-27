@@ -2,7 +2,7 @@ All requests made through web interface or API are rate-limited - each user (or 
 
 ## Behavior
 
-It's based on [token bucket algorithm](https://en.wikipedia.org/wiki/Token_bucket): each user has a bucket of tokens with limited capacity, each request consumes one token from the bucket (some resource-demanding requests may consume more). When there are not enough tokens in the bucket, request is not refused (or delayed, see below). Tokens are continually refilled at a configured rate. By default, bucket size is 60 and refill rate is 1 token per second, but both numbers can be changed, even on per-user basis.
+It's based on [token bucket algorithm](https://en.wikipedia.org/wiki/Token_bucket): each user has a bucket of tokens with limited capacity, each request consumes one token from the bucket (some resource-demanding requests may consume more). When there are not enough tokens in the bucket, request is refused (or delayed, see below). Tokens are continually refilled at a configured rate. By default, bucket size is 60 and refill rate is 1 token per second, but both numbers can be changed, even on per-user basis.
 
 There's also a an automatic slow-down of requests by artificially delaying responses when there's not enough tokens (only works with sequential reuqests, when multiple requests are performed in parallel, error `426 Rate-limit exceeded` is returned if no tokens are remaining).
 
