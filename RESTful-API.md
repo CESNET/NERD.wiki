@@ -230,12 +230,14 @@ Endpoint for bulk IP address queries about the reputation score.
 A list of IP addresses is passed as raw data in POST request. It can be passed either in binary format (4 bytes per IP address, big endian, no separator) or in a text format (ASCII, each IP separated with comma, no spaces). 
 The format is selected by querying with header field `Content-Type: text/plain` for text format or `Content-Type: application/octet-stream` for binary format.
 
-Returned data contain a list of reputation scores for each IP address queried in the same order IPs were passed to API, either as ASCII-coded decimal numbers, one per line (text format), or as an octet stream, where each 8 bytes represent a score in double precision data type (binary format).
+Returned data contain a list of reputation scores for each IP address queried in the same order IPs were passed to API, either as ASCII-coded decimal numbers, separated by commas (text format), or as an octet stream, where each 8 bytes represent a score in double precision data type (binary format).
+
+Query to this endpoint consumes 1 [rate-limit token](https://github.com/CESNET/NERD/wiki/RateLimiter) for each 1000 IP addresses (0-999 = 1 token, 1000-1999 = 2 tokens, ...).
 
 Example:
 
     $ curl -H "Authorization: TOKEN" -H "Content-Type: text/plain" https://nerd.cesnet.cz/nerd/api/v1/ip/bulk/ --data "198.51.100.1,198.51.100.222,192.168.1.1"
-    0.8357142857142856
+    0.8357
     0.0
-    0.4514285714285714
+    0.4514
 
