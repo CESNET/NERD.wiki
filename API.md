@@ -194,14 +194,17 @@ Example:
 
 # Search IPs
 
-Return list of IP addresses matching given criteria.
+Return list of IP addresses matching given criteria, including basic info about each matching IP (depending on the `o` parameter).
 
     <base_url>/search/ip/?<query_parameters>
+
+Parameters can be passed via both GET and POST methods (in `application/x-www-form-urlencoded` format).
 
 Parameters:
 
 - Filter:
-  - `subnet`: CIDR prefix of IP addresses to search.
+  - `subnet`: Single CIDR prefix of IP addresses to search.
+  - `ip_list`: List of IP addresses or CIDR prefixes to search (equivalent to "List of IPs" tab in web GUI). Comma or any whitespace can be used as a separator.
   - `hostname`: Suffix of hostname associated to the IP address by its reverse DNS record.
   - `country`: 2-letter ISO code of the country.
   - `asn`: Autonomous system number
@@ -221,6 +224,33 @@ Parameters:
      - `json` (default) - JSON array with a basic IP record for each matching IP (see above what a basic record contains)
      - `short` - JSON array containing only `_id`, `rep` and `tags` fields.
      - `list` - Plain-text list of matching IPs is returned (one IP per line).
+
+Examples:
+```
+$ curl -H "Authorization: TOKEN" 'https://nerd.cesnet.cz/nerd/api/v1/search/ip/?asn=2852&cat=AttemptLogin'
+[
+  {
+    "ip": "66.240.205.34",
+    "hostname": "malware-hunter.census.shodan.io",
+    ...
+  },
+  {
+    "ip": "71.6.146.186",
+    "hostname": "inspire.census.shodan.io",
+    ...
+  },
+  ...
+]
+```
+
+```
+$ curl -H "Authorization: TOKEN" https://nerd.cesnet.cz/nerd/api/v1/search/ip/ -d limit=100 -d o=list -d ip_list=66.240.205.0/24,185.142.236.0/24
+66.240.205.34
+185.142.236.38
+185.142.236.35
+185.142.236.34
+...
+```
 
 # Bulk querying
 
