@@ -32,13 +32,16 @@ Here is a list of event attributes that can be used for classification:
 
 attribute name         | type         | description |
 ---------------------- | ------------ | ----------- |
+`date`                 | string       | Time of detection
 `description`          | string       | Event description
 `ip_info`              | string       | IP description / additional info
 `protocols`            | list[string] | List of protocols used by the IP
 `target_ports`         | list[int]    | List of ports targeted by the IP
 `categories`           | list[string] | List of event categories (specific to Warden)
 `tags`                 | list[string] | List of tags related to the event and/or IP address (specific to MISP)
+`ip_role`              | string       | IP role (src/dst, specific to MISP)
 `indicator_role`       | string       | IP category (specific to OTX)
+`blacklist_id`         | string       | Blacklist ID (specific to blacklists)
 
 ### Summary module
 
