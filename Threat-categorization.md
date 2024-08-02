@@ -1,6 +1,6 @@
 # Threat categorization
 
-IP addresses are divided into categories based on the type of threat they pose. Primarily, each address is labeled as either `src` or `dst`, depending on whether it is an active attacker or a part of some malicious infrastructure. Source addresses are then classified based on the kind of attack (e.g. brute force or DDoS attacks) and destination addresses are further divided by their type (C&C servers, phishing sites, etc.). These categories can have additional subcategories (depending on the configuration), such as targeted ports or protocols. An IP may belong to multiple different categories and each category label has a confidence value based on the number of reports. 
+IP addresses are divided into categories based on the type of threat they pose. Primarily, each address is labeled as either `src` or `dst`, depending on whether it is an active attacker or a part of some malicious infrastructure. Source addresses are then classified based on the kind of attack (e.g. brute force or DDoS attacks) and destination addresses are further divided by their type (C&C servers, phishing sites, etc.). These categories can have additional subcategories (depending on the configuration), such as targeted ports or protocols. An IP may belong to multiple categories and each category label has a confidence value based on the number of related reports. 
 
 ## Taxonomy
 
@@ -9,14 +9,14 @@ category               | role | subcategories  | description |
 `bruteforce`           | src  | port, protocol | The IP performs dictionary (or bruteforce) attacks on password-protected services. Usually accompanied with scanning - searching for the targeted service.
 `botnet_drone`         | src  | malware_family | The IP is acting as a bot/drone of a botnet.
 `cc`                   | dst  | malware_family | The IP is used as Command&Control server for a botnet/malware.
-`ddos`                 | src  | -              | The IP has been observed as a source of volumetric (D)DoS attacks.
+`ddos`                 | src  | -              | The IP was observed as a source of volumetric (D)DoS attacks.
 `ddos-amplifier`       | dst  | protocol       | The IP runs a service which can be (and often is) misused as an amplifier for DDoS attacks, e.g. open DNS resolvers, NTP servers, memcached, etc.
 `exploit`              | src  | protocol       | The IP is attempting to exploit known vulnerabilities.
 `malware_distribution` | dst  | malware_family | The IP is used to distribute a malware, e.g. hosts an HTTP URL from which a malware is being downloaded.
 `phishing_site`        | dst  | -              | The IP is hosting a phishing website.
-`scan`                 | src  | port           | The IP address performs a common network scanning, i.e. it tries to connect to various targets to search for open ports/services.
+`scan`                 | src  | port           | The IP address performs a network scanning, i.e. it tries to connect to various targets to search for open ports/services.
 `spam`                 | src  | -              | The IP is sending spam.
-`unknown`              | src  | -              | The IP was reported as a source of malicious/unexpected/rouge packets, but without any further specification.
+`unknown`              | src  | -              | The IP was reported as a source of malicious/rogue/unexpected packets, but without any further specification.
 
 ## How it works
 
@@ -26,7 +26,7 @@ When an IP address is seen in a new event/pulse/blacklist, it is assigned a thre
 
 The classification is based on a system of rules. Rules are evaluated using Python (by the built-in `eval()` function), i.e. each rule must be a valid Python expression that resolves to either `True` or `False` when evaluated. When a rule is evaluated as `True`, the IP address will be assigned corresponding category label. Optionally, it is also possible to assign subcategory values directly within a specific rule.
 
-Within each rule the user can access objects and functions visible in the context of the `classify_ip()` function defined in `/nerd/common/threat_categorization.py`, mainly the `event` object and its attributes (which contain information about the new event that is currently being classified) and the regex library (re) that can be used for easier string matching.
+Within each rule the programmer can access objects and functions visible in the context of the `classify_ip()` function defined in `/nerd/common/threat_categorization.py`, mainly the `event` object and its attributes (which contains information about the new event that is currently being classified) and the regex library (`re`) that can be used for easier string matching.
 
 Here is a list of event attributes that can be used for classification:
 
@@ -45,7 +45,7 @@ attribute name         | type         | description |
 
 ### Summary module
 
-For each IP address there is a history of category records which contain the category id, date of detection and a number of reports from individual source modules. These records are then aggregated by a secondary module `threat_category_summary` and each category from the final summary is assigned a confidence value based on the number of times the IP was reported.
+For each IP address there is a history of category records which contain the category id, date of detection and the number of reports from individual source modules. These records are then aggregated by a secondary module `threat_category_summary` and each category from the final summary is assigned a confidence value based on the number of times the IP was reported.
 
 The confidence for each category is computed as follows:
 * For each of the last 14 days, compute:
@@ -79,7 +79,7 @@ threat_categorization:
 		...
 ```
 
-A category is defined by specifying new item under `threat_categorization` with key set to the name of the category. Each category must have a label (full name), description and a role (src or dst).
+A category is defined by specifying a new item under `threat_categorization` with key set to the name of the category. Each category must have a label (full name), a description and a role (src or dst).
 
 `subcategories` specifies which subcategories should source modules try to classify. Currently there are 3 possible subcategories - target port, protocol and malware family.
 
