@@ -33,7 +33,7 @@ Parameters:
 
 Returned fields:
 
-- Only `ip`, `rep`, `fmp`, `hostname`, `asn`, `bgppref`, `ipblock`, `geo`, `tags` fields are returned. See "Full IP info" for description.
+- Only `ip`, `rep`, `fmp`, `hostname`, `asn`, `bgppref`, `ipblock`, `geo`, `tags`, `threat_category` fields are returned. See "Full IP info" for description.
 
 Example:
 
@@ -137,6 +137,13 @@ Returned fields:
 - `events_meta` Meta-information about events
   - `total`   (int) Total number of reported events (for the time window data are kept in database, normally 90 days)
   - `total{1,7,30}` (int) Total number of reported events in last 1, 7, or 30 days, respectively (Note: events received in N previous whole days and in the current day are counted; for example, `total1` may span 24 to 48 hours, depending on time of the query)  
+- `threat_category` (array of objects) 
+  - Array of objects with following fields (`category` is the key):
+    - `role`        (string) IP role (src/dst)
+    - `category`    (string) Category (see [Threat Categorization](https://github.com/CESNET/NERD/wiki/Threat-categorization) for description)
+    - `subcategory` (object) Subcategory 
+    - `confidence`  (float) Confidence
+    - `sources`     (object) Meta-information about source modules (total number of reported events/pulses/blacklists in the last 30 days)
 
 *Some fields may not be present for all IP addresses.*
 
@@ -215,6 +222,12 @@ Parameters:
   - `tag`: Name of tag that should be assigned to IP. Repeat parameter to specify multiple tags.
   - `tag_op`: `and` or `or`, if multiple tags are specified, this tells whether all or any of them should be present to match the filter (default: `or`).
   - `tag_conf`: Minimal confidence of tags to be considered as present (default: 0.5).
+  - `tc_role`: `src` or `dst`.
+  - `tc_category`: Name of the category that should be assigned to IP (see [Threat Categorization](https://github.com/CESNET/NERD/wiki/Threat-categorization) for description). Repeat parameter to specify multiple categories.
+  - `tc_category_op`: `and` or `or`, if multiple categories are specified, this tells whether all or any of them should be present to match the filter (default: `or`).
+  - `tc_subcategory_key`: Name of the subcategory to filter by.
+  - `tc_subcategory_value`: Subcategory value that should be present to match the filter.
+  - `tc_confidence`: Minimal confidence of categories to be considered as present (default: `0.5`).
 - Other params:
   - `limit`: Maximum number of results returned, allowed range `1-10000`, or `0` = unlimited (allowed only if `o=list` or with a special user permission),  (default: 20 if `o=json`, unlimited if `o=list`).
   - `sortby`: Sort the results according to given field. Possible options:
