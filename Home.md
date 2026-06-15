@@ -18,7 +18,7 @@ Republic._
 
 See [User Guide](User-Guide) to learn how to use the web interface and what individual data elements mean.
 
-There is also an [API](RESTful-API).
+There is also an [API](API).
 
 
 ## Overview (how it works)
