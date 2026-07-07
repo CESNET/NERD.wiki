@@ -76,8 +76,8 @@ Parameters:
 Returned fields:
 
 - `ip`             (string) The IP address queried.
-- `rep`            (float) Reputation score.
-- `fmp`            (object) FMP score (Future Maliciousness Probability), probability of receiving an alert about the IP address in the next 24 hours, estimated by a machine learning algorithm.
+- `rep`            (float) [[Reputation score]].
+- `fmp`            (object) [[FMP score]] (Future Maliciousness Probability), probability of receiving an alert about the IP address in the next 24 hours, estimated by a machine learning algorithm. *Currently doesn't work, don't use!*
     - `general`    (float) General FMP score, prediction of any type of alert (in the future, it is planned to add scores specific to slected types of alerts).
 - `hostname`       (string) Hostname as resolved by DNS PTR query.
 - `asn`            (array of objects) Autonomous system info.
