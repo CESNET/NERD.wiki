@@ -1,5 +1,13 @@
 # Future Misbehavior Probability (FMP) score
 
+❗**IMPORTANT: Don't use this.** FMP score was an experimental feature which never went into production quality. While there's still some code related to it in the code base and some [[API]] endpoints return `fmp` for IP addresses, the computations behind it currently don't work and there are no plans to fix it in any near future.
+
+Below is the old documentation.
+
+***
+
+
+
 FMP score (formerly _reputation score_) is the estimated probability, that a given IP address (or other entity) will be reported as malicious in a given future time interval. The estimation is done using a machine learning model and should use as much data available about the entity as possible. The prediction interval is normally set to the next 24 hours.
 
 The score may be computed as the probability of any alert or only alert of a specific type (e.g. *FMP_scan* as probability of scanning alert).
